@@ -1015,6 +1015,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: "Only Owner can manage staff accounts" }, { status: 403 });
       }
       if (action === "save_staff") {
+        const staffId = body.id ? Number(body.id) : null;
         const email = String(body.email || "").trim().toLowerCase();
         const name = String(body.name || "").trim();
         const role = ["owner", "manager", "support"].includes(body.role) ? body.role : "support";
@@ -1025,14 +1026,26 @@ export async function POST(req: NextRequest) {
         if (password && password.length < 8) {
           return NextResponse.json({ error: "Password must be at least 8 characters" }, { status: 400 });
         }
-        const existing = db.prepare("SELECT id FROM staff_users WHERE lower(email) = ?").get(email) as { id: number } | undefined;
+        const existingByEmail = db
+          .prepare("SELECT id FROM staff_users WHERE lower(email) = ?")
+          .get(email) as { id: number } | undefined;
+        if (staffId && existingByEmail && existingByEmail.id !== staffId) {
+          return NextResponse.json(
+            { error: "Another staff account already uses that email address" },
+            { status: 400 }
+          );
+        }
+        const existing = staffId
+          ? (db.prepare("SELECT id FROM staff_users WHERE id = ?").get(staffId) as { id: number } | undefined)
+          : existingByEmail;
         if (existing) {
           if (existing.id === user.id && role !== "owner") {
             return NextResponse.json({ error: "Cannot change your own Owner role" }, { status: 400 });
           }
           if (password) {
-            db.prepare("UPDATE staff_users SET name = ?, role = ?, password_hash = ? WHERE id = ?").run(
+            db.prepare("UPDATE staff_users SET name = ?, email = ?, role = ?, password_hash = ? WHERE id = ?").run(
               name,
+              email,
               role,
               hashPassword(password),
               existing.id
@@ -1043,7 +1056,12 @@ export async function POST(req: NextRequest) {
               token || ""
             );
           } else {
-            db.prepare("UPDATE staff_users SET name = ?, role = ? WHERE id = ?").run(name, role, existing.id);
+            db.prepare("UPDATE staff_users SET name = ?, email = ?, role = ? WHERE id = ?").run(
+              name,
+              email,
+              role,
+              existing.id
+            );
           }
           await logAudit(
             user,

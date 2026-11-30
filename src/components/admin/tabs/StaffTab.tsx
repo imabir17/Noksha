@@ -120,6 +120,7 @@ export default function StaffTab() {
     const ok = await postAction(
       {
         action: "save_staff",
+        id: editingExistingId,
         name: name.trim(),
         email: email.trim(),
         role,
@@ -367,7 +368,6 @@ export default function StaffTab() {
           <Field label="Staff email" required error={errors.email}>
             <Input
               type="email"
-              disabled={Boolean(editingExistingId)}
               error={Boolean(errors.email)}
               value={email}
               onChange={(e) => setEmail(e.target.value)}

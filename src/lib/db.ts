@@ -61,7 +61,7 @@ declare global {
   var __nokshaDbCheckedAt: number | undefined;
 }
 
-const DB_SCHEMA_VERSION = 11;
+const DB_SCHEMA_VERSION = 12;
 
 export function getDb(): Database.Database {
   if (global.__nokshaDb) {
@@ -365,12 +365,22 @@ function seedIfNeeded(db: Database.Database) {
   const userCount = (db.prepare("SELECT COUNT(*) as c FROM staff_users").get() as { c: number }).c;
   if (userCount === 0) {
     const initialName = (process.env.ADMIN_INITIAL_NAME || "Sheikh Abir").trim();
-    const initialEmail = (process.env.ADMIN_INITIAL_EMAIL || "owner@noksha.bd").trim().toLowerCase();
+    const initialEmail = (process.env.ADMIN_INITIAL_EMAIL || "sheikhabirrahaman@gmail.com").trim().toLowerCase();
     const initialPassword = process.env.ADMIN_INITIAL_PASSWORD || "NokshaOwner2026!";
     db.prepare(`
       INSERT INTO staff_users (name, email, password_hash, role, active, created_at)
       VALUES (?, ?, ?, 'owner', 1, ?)
     `).run(initialName, initialEmail, hashPassword(initialPassword), now);
+  } else {
+    // Migrate default owner@noksha.bd email to sheikhabirrahaman@gmail.com if not already claimed
+    const hasNewOwnerEmail = db
+      .prepare("SELECT id FROM staff_users WHERE lower(email) = 'sheikhabirrahaman@gmail.com'")
+      .get();
+    if (!hasNewOwnerEmail) {
+      db.prepare(
+        "UPDATE staff_users SET email = 'sheikhabirrahaman@gmail.com', name = CASE WHEN name = 'Sheikh Abir (Owner)' THEN 'Sheikh Abir' ELSE name END WHERE lower(email) = 'owner@noksha.bd'"
+      ).run();
+    }
   }
 
   // 2. Seed site content defaults (brand copy & delivery rates only)
