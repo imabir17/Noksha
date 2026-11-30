@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { convertMatchingWaitlistLeads, getAllCategories, getAllCollections, getAllProducts, getAllPromoCodes, getDb, getSiteContentMap, syncDbToSupabase } from "@/lib/db";
+import { convertMatchingWaitlistLeads, ensureFreshDb, getAllCategories, getAllCollections, getAllProducts, getAllPromoCodes, getDb, getSiteContentMap, syncDbToSupabase } from "@/lib/db";
 
 export async function GET() {
   try {
+    await ensureFreshDb(false);
     const categories = getAllCategories(false);
     const collections = getAllCollections(false);
     const products = getAllProducts(false);
@@ -20,7 +21,8 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const action = body?.action as string;
-    const db = getDb();
+    const isCriticalWrite = action !== "track_event";
+    const db = isCriticalWrite ? await ensureFreshDb(true) : getDb();
     const now = new Date().toISOString();
 
     if (action === "track_event") {
@@ -80,6 +82,9 @@ export async function POST(req: NextRequest) {
         Number(body.subtotalBDT || 0),
         now
       );
+      if (body.phone || body.email) {
+        await syncDbToSupabase();
+      }
       return NextResponse.json({ ok: true });
     }
 

@@ -1,7 +1,7 @@
 import React from "react";
 import { notFound, redirect } from "next/navigation";
 import { getSessionTokenFromCookies } from "@/lib/auth";
-import { getDb, getSessionUser } from "@/lib/db";
+import { ensureFreshDb, getSessionUser } from "@/lib/db";
 import { formatBDT } from "@/data/nokshaData";
 import PrintInvoiceControls from "./PrintInvoiceControls";
 
@@ -12,6 +12,7 @@ export default async function InvoicePage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const db = await ensureFreshDb(false);
   const token = await getSessionTokenFromCookies();
   const user = getSessionUser(token);
   if (!user) {
@@ -19,7 +20,6 @@ export default async function InvoicePage({
   }
 
   const { id } = await params;
-  const db = getDb();
   const row = db.prepare("SELECT * FROM orders WHERE id = ?").get(id) as
     | {
         id: string;

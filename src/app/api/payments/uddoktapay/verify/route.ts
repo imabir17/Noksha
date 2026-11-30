@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { convertMatchingWaitlistLeads, getDb, syncDbToSupabase } from "@/lib/db";
+import { convertMatchingWaitlistLeads, ensureFreshDb, syncDbToSupabase } from "@/lib/db";
 import { getUddoktaPayConfig } from "../create/route";
 
 export async function verifyAndMarkOrder(invoiceId: string, fallbackOrderId?: string) {
@@ -19,7 +19,7 @@ export async function verifyAndMarkOrder(invoiceId: string, fallbackOrderId?: st
   const orderId = String(data?.metadata?.order_id || fallbackOrderId || "");
 
   if (data?.status === "COMPLETED" && orderId) {
-    const db = getDb();
+    const db = await ensureFreshDb(true);
     const now = new Date().toISOString();
     const existing = db
       .prepare("SELECT status, customer_name, customer_phone, items_json, timeline_json FROM orders WHERE id = ?")

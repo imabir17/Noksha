@@ -31,21 +31,50 @@ export function generateSessionToken(): string {
   return crypto.randomBytes(32).toString("hex");
 }
 
+declare global {
+  // eslint-disable-next-line no-var
+  var __nokshaFallbackAuthSecret: string | undefined;
+  // eslint-disable-next-line no-var
+  var __nokshaWarnedAuthSecret: boolean | undefined;
+}
+
 function getSigningSecret(): string {
-  return (
+  const configured = (
+    process.env.NOKSHA_AUTH_SECRET ||
     process.env.SUPABASE_SECRET_KEY ||
     process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    "noksha-atelier-hmac-secret-2026"
-  );
+    ""
+  ).trim();
+
+  if (configured) {
+    return configured;
+  }
+
+  if (process.env.NODE_ENV === "production") {
+    if (!global.__nokshaWarnedAuthSecret) {
+      global.__nokshaWarnedAuthSecret = true;
+      console.warn(
+        "[Noksha Auth] Set NOKSHA_AUTH_SECRET (or SUPABASE_SECRET_KEY) in production so admin sessions persist across restarts."
+      );
+    }
+    if (!global.__nokshaFallbackAuthSecret) {
+      global.__nokshaFallbackAuthSecret = crypto.randomBytes(32).toString("hex");
+    }
+    return global.__nokshaFallbackAuthSecret;
+  }
+
+  return "noksha-dev-only-hmac-secret";
 }
 
 export function createSignedSessionToken(user: SessionUser): string {
+  const nonce = crypto.randomBytes(12).toString("base64url");
   const payload = Buffer.from(
     JSON.stringify({
       id: user.id,
       name: user.name,
       email: user.email,
       role: user.role,
+      jti: nonce,
       exp: Date.now() + 7 * 86400000,
     })
   ).toString("base64url");
@@ -64,8 +93,11 @@ export function verifySignedSessionToken(token: string | null): SessionUser | nu
     const expected = crypto
       .createHmac("sha256", getSigningSecret())
       .update(payload)
-      .digest("base64url");
-    if (sig !== expected) return null;
+      .digest();
+    const actual = Buffer.from(sig, "base64url");
+    if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) {
+      return null;
+    }
     const parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
     if (!parsed || typeof parsed.exp !== "number" || parsed.exp < Date.now()) {
       return null;
@@ -92,5 +124,5 @@ export function canAccessSection(role: StaffRole, section: string): boolean {
     return section !== "staff";
   }
   // support role
-  return ["overview", "orders", "customers", "leads", "abandoned"].includes(section);
+  return ["overview", "orders", "cancellations", "customers", "leads", "abandoned"].includes(section);
 }

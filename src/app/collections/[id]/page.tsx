@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CollectionDetailView from "@/components/CollectionDetailView";
-import { getAllCollections, getAllProducts, getCollectionById } from "@/lib/db";
+import { ensureFreshDb, getAllCollections, getAllProducts, getCollectionById } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +10,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
+  await ensureFreshDb(false);
   const { id } = await params;
   const col = getCollectionById(id);
   if (!col) {
@@ -26,6 +27,7 @@ export default async function CollectionPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await ensureFreshDb(false);
   const { id } = await params;
   const col = getCollectionById(id);
 

@@ -307,6 +307,7 @@ export interface AdminAnalytics {
 export interface AdminPayload {
   user: SessionUser;
   supabaseEnabled?: boolean;
+  serverlessEphemeral?: boolean;
   categories: DbCategory[];
   collections: DbCollection[];
   products: DbProduct[];

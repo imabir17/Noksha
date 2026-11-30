@@ -420,6 +420,7 @@ export default function AdminCommandCentre() {
             lastSyncedAt={lastSyncedAt}
             refreshing={refreshing}
             supabaseEnabled={data.supabaseEnabled}
+            serverlessEphemeral={data.serverlessEphemeral}
             onRefresh={refresh}
             onOpenMobileNav={() => setMobileNavOpen(true)}
             onOpenSearch={() => setPaletteOpen(true)}

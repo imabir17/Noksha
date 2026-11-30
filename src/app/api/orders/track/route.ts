@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import type Database from "better-sqlite3";
-import { getDb, syncDbToSupabase } from "@/lib/db";
+import { ensureFreshDb, syncDbToSupabase } from "@/lib/db";
 import { parseOrderNotes, serializeOrderNotes } from "@/components/admin/adminTypes";
 
 function ensureCancellationCols(db: Database.Database) {
@@ -35,7 +35,7 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const db = getDb();
+    const db = await ensureFreshDb(false);
     ensureCancellationCols(db);
     const o = db
       .prepare("SELECT * FROM orders WHERE upper(id) = ?")
@@ -138,7 +138,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const db = getDb();
+    const db = await ensureFreshDb(true);
     ensureCancellationCols(db);
     const order = db
       .prepare(

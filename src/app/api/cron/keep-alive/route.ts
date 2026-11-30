@@ -1,23 +1,25 @@
-import { NextResponse } from "next/server";
-import { getDb, syncDbToSupabase } from "@/lib/db";
+import { NextRequest, NextResponse } from "next/server";
 import { pingSupabaseKeepAlive } from "@/lib/supabase";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
-    const db = getDb();
-    const productCount = (
-      db.prepare("SELECT COUNT(*) as c FROM products").get() as { c: number }
-    ).c;
+    const cronSecret = process.env.CRON_SECRET?.trim();
+    if (cronSecret) {
+      const authHeader = req.headers.get("authorization") || "";
+      if (authHeader !== `Bearer ${cronSecret}`) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      }
+    }
+
+    // Read-only ping to keep Supabase free-tier active — never overwrite noksha.db from a warm cron container
     const ping = await pingSupabaseKeepAlive();
-    await syncDbToSupabase();
 
     return NextResponse.json({
       ok: true,
       supabaseEnabled: ping.enabled,
       supabaseAlive: ping.ok,
-      productCount,
       timestamp: new Date().toISOString(),
     });
   } catch (err) {

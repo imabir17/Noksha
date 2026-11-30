@@ -3,11 +3,11 @@ import { revalidatePath } from "next/cache";
 import { getSessionTokenFromCookies, hashPassword } from "@/lib/auth";
 import {
   clearDemoData,
+  ensureFreshDb,
   getAllCategories,
   getAllCollections,
   getAllProducts,
   getAllPromoCodes,
-  getDb,
   getSessionUser,
   getSiteContentMap,
   logAudit,
@@ -16,13 +16,13 @@ import { getSupabaseConfig } from "@/lib/supabase";
 
 export async function GET() {
   try {
+    const db = await ensureFreshDb(false);
     const token = await getSessionTokenFromCookies();
     const user = getSessionUser(token);
     if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const db = getDb();
     const categories = getAllCategories(true);
     const collections = getAllCollections(true);
     const products = getAllProducts(true);
@@ -415,9 +415,13 @@ export async function GET() {
       created_at: string;
     }[];
 
+    const supaEnabled = getSupabaseConfig().enabled;
+    const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+
     return NextResponse.json({
       user,
-      supabaseEnabled: getSupabaseConfig().enabled,
+      supabaseEnabled: supaEnabled,
+      serverlessEphemeral: isServerless && !supaEnabled,
       categories,
       collections,
       products,
@@ -449,6 +453,7 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
+    const db = await ensureFreshDb(true);
     const token = await getSessionTokenFromCookies();
     const user = getSessionUser(token);
     if (!user) {
@@ -457,7 +462,6 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json();
     const action = body?.action as string;
-    const db = getDb();
     const now = new Date().toISOString();
 
     // 1. Update Order (allowed for owner, manager, support)
@@ -517,7 +521,7 @@ export async function POST(req: NextRequest) {
         }
       }
 
-      logAudit(user, "update_order", "order", String(id), `Status → ${status}, Payment → ${paymentStatus}`);
+      await logAudit(user, "update_order", "order", String(id), `Status → ${status}, Payment → ${paymentStatus}`);
       return NextResponse.json({ ok: true });
     }
 
@@ -580,7 +584,7 @@ export async function POST(req: NextRequest) {
           // ignore
         }
 
-        logAudit(user, "approve_cancellation", "order", String(id), "Approved customer cancellation request");
+        await logAudit(user, "approve_cancellation", "order", String(id), "Approved customer cancellation request");
       } else {
         timeline.push({
           status: existing.status,
@@ -595,7 +599,7 @@ export async function POST(req: NextRequest) {
            WHERE id = ?`
         ).run(JSON.stringify(timeline), now, String(id));
 
-        logAudit(user, "dismiss_cancellation", "order", String(id), "Dismissed customer cancellation request");
+        await logAudit(user, "dismiss_cancellation", "order", String(id), "Dismissed customer cancellation request");
       }
 
       return NextResponse.json({ ok: true });
@@ -615,7 +619,7 @@ export async function POST(req: NextRequest) {
            updated_at = excluded.updated_at`
       ).run(cleanPhone, String(tags || ""), String(notes || ""), vip ? 1 : 0, now);
 
-      logAudit(user, "save_customer_note", "customer", cleanPhone, `Updated CRM tags/notes`);
+      await logAudit(user, "save_customer_note", "customer", cleanPhone, `Updated CRM tags/notes`);
       return NextResponse.json({ ok: true });
     }
 
@@ -627,7 +631,7 @@ export async function POST(req: NextRequest) {
         String(notes || ""),
         Number(id)
       );
-      logAudit(user, "update_lead", "lead", String(id), `Status → ${status}`);
+      await logAudit(user, "update_lead", "lead", String(id), `Status → ${status}`);
       return NextResponse.json({ ok: true });
     }
 
@@ -646,7 +650,7 @@ export async function POST(req: NextRequest) {
         `Sold to waitlist customer ${customerName || ""}`,
         Number(leadId)
       );
-      logAudit(user, "mark_waitlist_sold", "product", String(productId), `Marked sold to waitlist lead #${leadId} (${customerName})`);
+      await logAudit(user, "mark_waitlist_sold", "product", String(productId), `Marked sold to waitlist lead #${leadId} (${customerName})`);
       revalidatePath("/");
       revalidatePath("/shop");
       revalidatePath("/drops");
@@ -701,7 +705,7 @@ export async function POST(req: NextRequest) {
         now
       );
 
-      logAudit(user, "save_category", "category", slug, `Saved category "${c.name}"`);
+      await logAudit(user, "save_category", "category", slug, `Saved category "${c.name}"`);
       revalidatePath("/");
       revalidatePath("/shop");
       return NextResponse.json({ ok: true, id: slug });
@@ -710,7 +714,7 @@ export async function POST(req: NextRequest) {
     if (action === "delete_category") {
       const id = String(body.id || "");
       db.prepare("DELETE FROM categories WHERE id = ?").run(id);
-      logAudit(user, "delete_category", "category", id, `Deleted category ${id}`);
+      await logAudit(user, "delete_category", "category", id, `Deleted category ${id}`);
       revalidatePath("/");
       return NextResponse.json({ ok: true });
     }
@@ -783,7 +787,7 @@ export async function POST(req: NextRequest) {
         now
       );
 
-      logAudit(user, "save_collection", "collection", slug, `Saved collection "${c.title}" (${dropStatus})`);
+      await logAudit(user, "save_collection", "collection", slug, `Saved collection "${c.title}" (${dropStatus})`);
       revalidatePath("/");
       revalidatePath(`/collections/${slug}`);
       return NextResponse.json({ ok: true, id: slug });
@@ -794,7 +798,7 @@ export async function POST(req: NextRequest) {
       const id = String(body.id || "");
       db.prepare("UPDATE products SET collection_id = '' WHERE collection_id = ?").run(id);
       db.prepare("DELETE FROM collections WHERE id = ?").run(id);
-      logAudit(user, "delete_collection", "collection", id, `Deleted collection ${id}`);
+      await logAudit(user, "delete_collection", "collection", id, `Deleted collection ${id}`);
       revalidatePath("/");
       return NextResponse.json({ ok: true });
     }
@@ -904,7 +908,7 @@ export async function POST(req: NextRequest) {
         now
       );
 
-      logAudit(user, "save_product", "product", slug, `Saved product "${p.name}" (৳${p.priceBDT}, stock: ${stockQty}, collection: ${collectionId || "store"})`);
+      await logAudit(user, "save_product", "product", slug, `Saved product "${p.name}" (৳${p.priceBDT}, stock: ${stockQty}, collection: ${collectionId || "store"})`);
       revalidatePath("/");
       revalidatePath("/shop");
       revalidatePath("/drops");
@@ -917,7 +921,7 @@ export async function POST(req: NextRequest) {
     if (action === "delete_product") {
       const id = String(body.id || "");
       db.prepare("DELETE FROM products WHERE id = ?").run(id);
-      logAudit(user, "delete_product", "product", id, `Deleted product ${id}`);
+      await logAudit(user, "delete_product", "product", id, `Deleted product ${id}`);
       revalidatePath("/");
       return NextResponse.json({ ok: true });
     }
@@ -948,7 +952,7 @@ export async function POST(req: NextRequest) {
         body.expiresAt ? String(body.expiresAt) : null,
         now
       );
-      logAudit(user, "save_promo", "promo_code", code, `Saved promo ${code} (${body.discountValue} ${body.discountType})`);
+      await logAudit(user, "save_promo", "promo_code", code, `Saved promo ${code} (${body.discountValue} ${body.discountType})`);
       return NextResponse.json({ ok: true });
     }
 
@@ -956,7 +960,7 @@ export async function POST(req: NextRequest) {
     if (action === "delete_promo") {
       const code = String(body.code || "").trim().toUpperCase();
       db.prepare("DELETE FROM promo_codes WHERE code = ?").run(code);
-      logAudit(user, "delete_promo", "promo_code", code, `Deleted promo ${code}`);
+      await logAudit(user, "delete_promo", "promo_code", code, `Deleted promo ${code}`);
       return NextResponse.json({ ok: true });
     }
 
@@ -974,7 +978,7 @@ export async function POST(req: NextRequest) {
           }
         });
         tx();
-        logAudit(user, "save_content", "site_content", "global", `Updated site content settings`);
+        await logAudit(user, "save_content", "site_content", "global", `Updated site content settings`);
         revalidatePath("/");
         revalidatePath("/about");
         revalidatePath("/drops");
@@ -990,7 +994,7 @@ export async function POST(req: NextRequest) {
       }
       const includeCatalog = Boolean(body.includeCatalog);
       clearDemoData(includeCatalog);
-      logAudit(
+      await logAudit(
         user,
         "clear_demo_data",
         "database",
@@ -1018,8 +1022,14 @@ export async function POST(req: NextRequest) {
         if (!email || !name) {
           return NextResponse.json({ error: "Name and email are required" }, { status: 400 });
         }
+        if (password && password.length < 8) {
+          return NextResponse.json({ error: "Password must be at least 8 characters" }, { status: 400 });
+        }
         const existing = db.prepare("SELECT id FROM staff_users WHERE lower(email) = ?").get(email) as { id: number } | undefined;
         if (existing) {
+          if (existing.id === user.id && role !== "owner") {
+            return NextResponse.json({ error: "Cannot change your own Owner role" }, { status: 400 });
+          }
           if (password) {
             db.prepare("UPDATE staff_users SET name = ?, role = ?, password_hash = ? WHERE id = ?").run(
               name,
@@ -1027,26 +1037,43 @@ export async function POST(req: NextRequest) {
               hashPassword(password),
               existing.id
             );
+            // Revoke all other sessions for this user so old sessions are invalidated immediately
+            db.prepare("DELETE FROM sessions WHERE user_id = ? AND token != ?").run(
+              existing.id,
+              token || ""
+            );
           } else {
             db.prepare("UPDATE staff_users SET name = ?, role = ? WHERE id = ?").run(name, role, existing.id);
           }
-          logAudit(user, "update_staff", "staff_user", email, `Updated staff ${email} (${role})`);
+          await logAudit(
+            user,
+            "update_staff",
+            "staff_user",
+            email,
+            `Updated staff ${email} (${role})${password ? " + rotated password" : ""}`
+          );
         } else {
-          if (!password) {
-            return NextResponse.json({ error: "Password is required for new staff" }, { status: 400 });
+          if (!password || password.length < 8) {
+            return NextResponse.json({ error: "Password (at least 8 characters) is required for new staff" }, { status: 400 });
           }
           db.prepare(
             "INSERT INTO staff_users (name, email, password_hash, role, active, created_at) VALUES (?, ?, ?, ?, 1, ?)"
           ).run(name, email, hashPassword(password), role, now);
-          logAudit(user, "create_staff", "staff_user", email, `Created staff ${email} (${role})`);
+          await logAudit(user, "create_staff", "staff_user", email, `Created staff ${email} (${role})`);
         }
         return NextResponse.json({ ok: true });
       }
       if (action === "toggle_staff") {
         const id = Number(body.id);
+        if (id === user.id) {
+          return NextResponse.json({ error: "Cannot disable your own Owner account" }, { status: 400 });
+        }
         const active = body.active ? 1 : 0;
         db.prepare("UPDATE staff_users SET active = ? WHERE id = ?").run(active, id);
-        logAudit(user, "toggle_staff", "staff_user", String(id), `Set active=${active}`);
+        if (!active) {
+          db.prepare("DELETE FROM sessions WHERE user_id = ?").run(id);
+        }
+        await logAudit(user, "toggle_staff", "staff_user", String(id), `Set active=${active}`);
         return NextResponse.json({ ok: true });
       }
       if (action === "delete_staff") {
@@ -1054,8 +1081,9 @@ export async function POST(req: NextRequest) {
         if (id === user.id) {
           return NextResponse.json({ error: "Cannot delete your own account" }, { status: 400 });
         }
+        db.prepare("DELETE FROM sessions WHERE user_id = ?").run(id);
         db.prepare("DELETE FROM staff_users WHERE id = ?").run(id);
-        logAudit(user, "delete_staff", "staff_user", String(id), `Deleted staff #${id}`);
+        await logAudit(user, "delete_staff", "staff_user", String(id), `Deleted staff #${id}`);
         return NextResponse.json({ ok: true });
       }
     }

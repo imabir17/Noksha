@@ -21,6 +21,10 @@ yarn-error.log*
 
 # env files
 .env*
+!.env.example
+
+# local admin image uploads
+/public/uploads/
 
 # typescript
 *.tsbuildinfo

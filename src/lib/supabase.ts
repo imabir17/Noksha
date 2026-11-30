@@ -154,11 +154,70 @@ export function downloadDbFromSupabaseSync(targetFilePath: string): boolean {
 }
 
 /**
- * Uploads the serialized SQLite database buffer to Supabase Storage (`noksha-db/noksha.db`).
+ * Fetches the remote `noksha.db` from Supabase Storage if its ETag differs from `knownEtag`.
+ * Used on serverless warm instances before mutations (and stale reads) so multi-instance
+ * requests never overwrite newer orders or catalog edits.
  */
-export async function uploadDbBufferToSupabase(buffer: Buffer): Promise<boolean> {
+export async function fetchRemoteDbFromSupabase(
+  knownEtag?: string
+): Promise<
+  | { status: "not_modified"; etag?: string }
+  | { status: "updated"; buffer: Buffer; etag?: string }
+  | { status: "missing" | "error" }
+> {
   const { url, secretKey, enabled } = getSupabaseConfig();
-  if (!enabled) return false;
+  if (!enabled) return { status: "missing" };
+
+  try {
+    const extraHeaders: Record<string, string> = {
+      "Cache-Control": "no-cache",
+    };
+    if (knownEtag) {
+      extraHeaders["If-None-Match"] = knownEtag;
+    }
+    const res = await supabaseFetch(
+      `${url}/storage/v1/object/${DB_BUCKET}/${DB_OBJECT_PATH}`,
+      secretKey,
+      {
+        method: "GET",
+        headers: extraHeaders,
+        cache: "no-store",
+      }
+    );
+
+    if (res.status === 304) {
+      return { status: "not_modified", etag: res.headers.get("etag") || knownEtag };
+    }
+    if (res.status === 404 || res.status === 400) {
+      return { status: "missing" };
+    }
+    if (!res.ok) {
+      return { status: "error" };
+    }
+
+    const buf = Buffer.from(await res.arrayBuffer());
+    if (buf.length < 100) {
+      return { status: "missing" };
+    }
+    return {
+      status: "updated",
+      buffer: buf,
+      etag: res.headers.get("etag") || undefined,
+    };
+  } catch {
+    return { status: "error" };
+  }
+}
+
+/**
+ * Uploads the serialized SQLite database buffer to Supabase Storage (`noksha-db/noksha.db`).
+ * Returns `{ ok, etag }` so the caller can record the uploaded ETag locally.
+ */
+export async function uploadDbBufferToSupabase(
+  buffer: Buffer
+): Promise<{ ok: boolean; etag?: string }> {
+  const { url, secretKey, enabled } = getSupabaseConfig();
+  if (!enabled) return { ok: false };
 
   try {
     await ensureBucket(DB_BUCKET, false);
@@ -174,10 +233,10 @@ export async function uploadDbBufferToSupabase(buffer: Buffer): Promise<boolean>
         body: new Uint8Array(buffer),
       }
     );
-    return res.ok;
+    return { ok: res.ok, etag: res.headers.get("etag") || undefined };
   } catch (err) {
     console.error("Supabase DB sync error:", err);
-    return false;
+    return { ok: false };
   }
 }
 

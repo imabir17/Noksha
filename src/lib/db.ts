@@ -3,11 +3,20 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 import { DropStatus, NokshaProduct, PillarId, ProductStatus } from "@/data/nokshaData";
-import { hashPassword, SessionUser, StaffRole, verifySignedSessionToken } from "./auth";
-import { downloadDbFromSupabaseSync, getSupabaseConfig, uploadDbBufferToSupabase } from "./supabase";
+import { hashPassword, SessionUser, StaffRole } from "./auth";
+import {
+  downloadDbFromSupabaseSync,
+  fetchRemoteDbFromSupabase,
+  getSupabaseConfig,
+  uploadDbBufferToSupabase,
+} from "./supabase";
+
+const IS_SERVERLESS = Boolean(
+  process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME
+);
 
 function resolveDataDir(): string {
-  if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+  if (IS_SERVERLESS) {
     return path.join(os.tmpdir(), "noksha-data");
   }
   return path.join(process.cwd(), "data");
@@ -23,6 +32,7 @@ function openSqliteDb(): Database.Database {
     if (!fs.existsSync(dbFile)) {
       downloadDbFromSupabaseSync(dbFile);
     }
+    global.__nokshaDbPath = dbFile;
     return new Database(dbFile);
   } catch {
     const fallbackDir = path.join(os.tmpdir(), "noksha-data");
@@ -33,6 +43,7 @@ function openSqliteDb(): Database.Database {
     if (!fs.existsSync(fallbackFile)) {
       downloadDbFromSupabaseSync(fallbackFile);
     }
+    global.__nokshaDbPath = fallbackFile;
     return new Database(fallbackFile);
   }
 }
@@ -42,6 +53,12 @@ declare global {
   var __nokshaDb: Database.Database | undefined;
   // eslint-disable-next-line no-var
   var __nokshaDbVer: number | undefined;
+  // eslint-disable-next-line no-var
+  var __nokshaDbPath: string | undefined;
+  // eslint-disable-next-line no-var
+  var __nokshaDbEtag: string | undefined;
+  // eslint-disable-next-line no-var
+  var __nokshaDbCheckedAt: number | undefined;
 }
 
 const DB_SCHEMA_VERSION = 11;
@@ -63,6 +80,68 @@ export function getDb(): Database.Database {
   global.__nokshaDb = db;
   global.__nokshaDbVer = DB_SCHEMA_VERSION;
   return db;
+}
+
+/**
+ * On serverless hosts (Vercel), pulls the latest `noksha.db` from Supabase Storage
+ * whenever another container has uploaded a newer ETag.
+ * - `forceBeforeWrite = true`: always verifies ETag before mutating so concurrent warm
+ *   containers never overwrite each other's orders or catalog updates.
+ * - `forceBeforeWrite = false`: checks at most once every 1.5s per container for fast reads.
+ */
+export async function ensureFreshDb(forceBeforeWrite = false): Promise<Database.Database> {
+  if (!IS_SERVERLESS || !getSupabaseConfig().enabled) {
+    return getDb();
+  }
+
+  const now = Date.now();
+  if (
+    !forceBeforeWrite &&
+    global.__nokshaDb &&
+    global.__nokshaDbCheckedAt &&
+    now - global.__nokshaDbCheckedAt < 1500
+  ) {
+    return getDb();
+  }
+
+  const remote = await fetchRemoteDbFromSupabase(global.__nokshaDbEtag);
+  global.__nokshaDbCheckedAt = Date.now();
+
+  if (remote.status === "not_modified") {
+    if (remote.etag) global.__nokshaDbEtag = remote.etag;
+    return getDb();
+  }
+
+  if (remote.status === "updated") {
+    try {
+      if (global.__nokshaDb) {
+        try {
+          global.__nokshaDb.close();
+        } catch {
+          // ignore close error
+        }
+        global.__nokshaDb = undefined;
+      }
+      const targetDir = resolveDataDir();
+      if (!fs.existsSync(targetDir)) {
+        fs.mkdirSync(targetDir, { recursive: true });
+      }
+      const dbFile = global.__nokshaDbPath || path.join(targetDir, "noksha.db");
+      for (const suffix of ["-wal", "-shm"]) {
+        try {
+          if (fs.existsSync(dbFile + suffix)) fs.unlinkSync(dbFile + suffix);
+        } catch {
+          // ignore
+        }
+      }
+      fs.writeFileSync(dbFile, remote.buffer);
+      global.__nokshaDbEtag = remote.etag;
+    } catch (err) {
+      console.error("Failed to refresh local SQLite snapshot from Supabase:", err);
+    }
+  }
+
+  return getDb();
 }
 
 function initSchema(db: Database.Database) {
@@ -282,13 +361,16 @@ function initSchema(db: Database.Database) {
 function seedIfNeeded(db: Database.Database) {
   const now = new Date().toISOString();
 
-  // 1. Ensure primary Owner account exists (no demo staff accounts)
+  // 1. Ensure primary Owner account exists (supports env bootstrap, no demo staff accounts)
   const userCount = (db.prepare("SELECT COUNT(*) as c FROM staff_users").get() as { c: number }).c;
   if (userCount === 0) {
+    const initialName = (process.env.ADMIN_INITIAL_NAME || "Sheikh Abir").trim();
+    const initialEmail = (process.env.ADMIN_INITIAL_EMAIL || "owner@noksha.bd").trim().toLowerCase();
+    const initialPassword = process.env.ADMIN_INITIAL_PASSWORD || "NokshaOwner2026!";
     db.prepare(`
       INSERT INTO staff_users (name, email, password_hash, role, active, created_at)
-      VALUES (?, ?, ?, ?, 1, ?)
-    `).run("Sheikh Abir", "owner@noksha.bd", hashPassword("NokshaOwner2026!"), "owner", now);
+      VALUES (?, ?, ?, 'owner', 1, ?)
+    `).run(initialName, initialEmail, hashPassword(initialPassword), now);
   }
 
   // 2. Seed site content defaults (brand copy & delivery rates only)
@@ -584,8 +666,6 @@ export function getAllPromoCodes(onlyActive = false): DbPromoCode[] {
 
 export function getSessionUser(token: string | null): SessionUser | null {
   if (!token) return null;
-  const signedUser = verifySignedSessionToken(token);
-  if (signedUser) return signedUser;
 
   const db = getDb();
   const row = db
@@ -614,7 +694,14 @@ export async function syncDbToSupabase(): Promise<boolean> {
       // ignore
     }
     const serialized = db.serialize();
-    return await uploadDbBufferToSupabase(Buffer.from(serialized));
+    const res = await uploadDbBufferToSupabase(Buffer.from(serialized));
+    if (res.ok) {
+      global.__nokshaDbCheckedAt = Date.now();
+      if (res.etag) {
+        global.__nokshaDbEtag = res.etag;
+      }
+    }
+    return res.ok;
   } catch (err) {
     console.error("syncDbToSupabase failed:", err);
     return false;
@@ -649,19 +736,19 @@ export function clearDemoData(includeCatalog = false) {
   tx();
 }
 
-export function logAudit(
+export async function logAudit(
   user: { email: string; role: string },
   action: string,
   entityType: string,
   entityId: string,
   details: string
-) {
+): Promise<void> {
   const db = getDb();
   db.prepare(
     `INSERT INTO audit_logs (user_email, user_role, action, entity_type, entity_id, details, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?)`
   ).run(user.email, user.role, action, entityType, entityId, details, new Date().toISOString());
-  void syncDbToSupabase();
+  await syncDbToSupabase();
 }
 
 export interface DbCategory {

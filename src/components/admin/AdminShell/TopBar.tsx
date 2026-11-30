@@ -24,6 +24,7 @@ export function TopBar({
   lastSyncedAt,
   refreshing,
   supabaseEnabled,
+  serverlessEphemeral,
   onRefresh,
   onOpenMobileNav,
   onOpenSearch,
@@ -38,6 +39,7 @@ export function TopBar({
   lastSyncedAt: string | null;
   refreshing: boolean;
   supabaseEnabled?: boolean;
+  serverlessEphemeral?: boolean;
   onRefresh: () => void;
   onOpenMobileNav: () => void;
   onOpenSearch: () => void;
@@ -81,13 +83,32 @@ export function TopBar({
           )}
         </nav>
 
-        <span className="hidden xl:inline-flex items-center gap-1.5 ml-2 px-2.5 py-0.5 rounded-full bg-a-surface border border-a-border text-[12px] text-a-text-3">
+        <span
+          title={
+            serverlessEphemeral
+              ? "Set SUPABASE_URL and SUPABASE_SECRET_KEY in environment variables so changes persist across serverless restarts."
+              : undefined
+          }
+          className={`hidden xl:inline-flex items-center gap-1.5 ml-2 px-2.5 py-0.5 rounded-full border text-[12px] ${
+            serverlessEphemeral
+              ? "bg-a-danger-bg border-a-danger/30 text-a-danger font-medium"
+              : "bg-a-surface border-a-border text-a-text-3"
+          }`}
+        >
           <span
             className={`h-1.5 w-1.5 rounded-full ${
-              supabaseEnabled ? "bg-a-success" : "bg-a-accent"
+              serverlessEphemeral
+                ? "bg-a-danger"
+                : supabaseEnabled
+                ? "bg-a-success"
+                : "bg-a-accent"
             }`}
           />
-          {supabaseEnabled ? "Cloud Synced" : "Local SQLite"}
+          {serverlessEphemeral
+            ? "Ephemeral /tmp — Set Supabase Env"
+            : supabaseEnabled
+            ? "Cloud Synced"
+            : "Local SQLite"}
         </span>
       </div>
 

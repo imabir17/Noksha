@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ProductDetailView from "@/components/ProductDetailView";
-import { getAllProducts, getProductById } from "@/lib/db";
+import { ensureFreshDb, getAllProducts, getProductById } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +10,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
+  await ensureFreshDb(false);
   const { id } = await params;
   const product = getProductById(id);
   if (!product) {
@@ -26,6 +27,7 @@ export default async function PiecePage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await ensureFreshDb(false);
   const { id } = await params;
   const allProducts = getAllProducts(false);
   const product = getProductById(id);

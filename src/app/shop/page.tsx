@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import ShopPageView from "@/components/ShopPageView";
-import { getAllCategories, getAllProducts } from "@/lib/db";
+import { ensureFreshDb, getAllCategories, getAllProducts } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +10,8 @@ export const metadata: Metadata = {
     "Explore Noksha's home decor and everyday lifestyle pieces — sculptural lighting, artisanal textiles, and solid hardwood keepsakes alongside one-of-one Exclusive Drops.",
 };
 
-export default function ShopPage() {
+export default async function ShopPage() {
+  await ensureFreshDb(false);
   const products = getAllProducts(false);
   const categories = getAllCategories(false);
 
