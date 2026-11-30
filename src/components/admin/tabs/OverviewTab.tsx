@@ -86,13 +86,10 @@ export default function OverviewTab() {
       return `${Math.abs(diff)}%`;
     };
 
-    // Fallback to all-time totals if demo orders are outside window so cards never look blank
-    const useCurr = curr.length > 0 || prev.length > 0;
-
     return {
-      revenue: useCurr ? currRev : metrics.grossRevenue,
-      ordersCount: useCurr ? curr.length : metrics.validOrdersCount,
-      aov: useCurr ? currAov : metrics.aov,
+      revenue: currRev,
+      ordersCount: curr.length,
+      aov: currAov,
       revDelta: pct(currRev, prevRev),
       revUp: currRev >= prevRev,
       ordDelta: pct(curr.length, prev.length),
@@ -294,6 +291,8 @@ export default function OverviewTab() {
               <strong className="font-num text-a-text-1">{waitingToPack}</strong>{" "}
               {waitingToPack === 1 ? "order is" : "orders are"} waiting to be confirmed or packed today.
             </span>
+          ) : data.orders.length === 0 ? (
+            "Your studio workspace is ready — incoming orders will appear here."
           ) : (
             "All active studio orders are packed or in transit."
           )

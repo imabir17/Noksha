@@ -52,7 +52,7 @@ export default function OrderSlipModal({ orders, onClose }: OrderSlipModalProps)
                   className="h-12 w-auto object-contain"
                 />
                 <p className="font-num text-xs text-neutral-500 mt-2">
-                  Noksha Online Atelier · Dhaka, Bangladesh · +880 1973-673217
+                  Noksha · Home Decor &amp; Lifestyle · Dhaka, Bangladesh · +880 1973-673217
                 </p>
               </div>
               <div className="text-right">
@@ -172,8 +172,8 @@ export default function OrderSlipModal({ orders, onClose }: OrderSlipModalProps)
             )}
 
             <div className="mt-10 pt-6 border-t border-neutral-200 flex items-center justify-between text-xs text-neutral-500">
-              <span>Wrapped in unbleached kora muslin · Handcrafted in Bangladesh</span>
-              <span>Thank you for collecting Noksha (নকশা)</span>
+              <span>Wrapped in unbleached kora muslin · Home Decor &amp; Everyday Lifestyle</span>
+              <span>Thank you for choosing Noksha (নকশা)</span>
             </div>
           </div>
         ))}

@@ -51,8 +51,8 @@ export default function AdminCommandCentre() {
 
   const { activeTab, setActiveTab, queryParams, setQueryParam } = useAdminTab(data?.user.role);
 
-  const [email, setEmail] = useState("owner@noksha.bd");
-  const [password, setPassword] = useState("NokshaOwner2026!");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [signingIn, setSigningIn] = useState(false);
 
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -265,7 +265,7 @@ export default function AdminCommandCentre() {
           <div className="flex flex-col items-center text-center border-b border-a-border pb-6">
             <img
               src="/brand/noksha-logo.png"
-              alt="Noksha — Handcrafted in Bangladesh"
+              alt="Noksha — Your Everyday Lifestyle"
               className="h-11 w-auto object-contain"
             />
             <p className="text-[12px] uppercase tracking-[0.16em] text-a-accent-text font-medium mt-4">
@@ -307,45 +307,7 @@ export default function AdminCommandCentre() {
             </Button>
           </form>
 
-          <div className="mt-6 pt-5 border-t border-a-border">
-            <p className="text-[12px] font-medium text-a-text-3 mb-2.5">
-              Quick-fill staff account
-            </p>
-            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-[10px] bg-a-subtle border border-a-border">
-              <button
-                type="button"
-                onClick={() => {
-                  setEmail("owner@noksha.bd");
-                  setPassword("NokshaOwner2026!");
-                }}
-                className="admin-press min-h-[34px] px-2 py-1.5 rounded-[7px] bg-a-surface text-a-text-1 text-[12px] font-medium cursor-pointer shadow-[var(--a-shadow-card)]"
-              >
-                Owner
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setEmail("manager@noksha.bd");
-                  setPassword("NokshaManager2026!");
-                }}
-                className="admin-press min-h-[34px] px-2 py-1.5 rounded-[7px] bg-a-surface text-a-text-1 text-[12px] font-medium cursor-pointer shadow-[var(--a-shadow-card)]"
-              >
-                Manager
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setEmail("support@noksha.bd");
-                  setPassword("NokshaSupport2026!");
-                }}
-                className="admin-press min-h-[34px] px-2 py-1.5 rounded-[7px] bg-a-surface text-a-text-1 text-[12px] font-medium cursor-pointer shadow-[var(--a-shadow-card)]"
-              >
-                Support
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-6 text-center">
+          <div className="mt-6 pt-5 border-t border-a-border text-center">
             <Link
               href="/"
               className="text-[13px] font-normal text-a-text-2 hover:text-a-text-1 transition-colors"

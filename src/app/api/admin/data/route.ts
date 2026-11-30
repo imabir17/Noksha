@@ -156,7 +156,7 @@ export async function GET() {
           lastOrderAt: o.createdAt,
           firstOrderAt: o.createdAt,
           orderIds: [o.id],
-          tags: crmMeta?.tags ?? (o.totalBDT >= 15000 ? "High-Value, Founding Batch" : "Founding Batch"),
+          tags: crmMeta?.tags ?? (o.totalBDT >= 15000 ? "VIP" : ""),
           notes: crmMeta?.notes ?? "",
           vip: crmMeta ? Boolean(crmMeta.vip) : o.totalBDT >= 15000,
         });
@@ -250,7 +250,7 @@ export async function GET() {
         db
           .prepare("SELECT AVG(duration_ms) as a FROM analytics_events WHERE duration_ms > 0")
           .get() as { a: number | null }
-      ).a ?? 44000
+      ).a ?? 0
     );
 
     // Top pages + exit rate per page
@@ -260,14 +260,14 @@ export async function GET() {
            path,
            COUNT(*) as views,
            COUNT(DISTINCT visitor_id) as unique_visitors,
-           ROUND(AVG(CASE WHEN duration_ms > 0 THEN duration_ms ELSE 40000 END)) as avg_duration_ms
+           ROUND(AVG(CASE WHEN duration_ms > 0 THEN duration_ms ELSE NULL END)) as avg_duration_ms
          FROM analytics_events
          WHERE event_type IN ('page_view', 'product_view', 'checkout_step')
          GROUP BY path
          ORDER BY views DESC
          LIMIT 12`
       )
-      .all() as { path: string; views: number; unique_visitors: number; avg_duration_ms: number }[];
+      .all() as { path: string; views: number; unique_visitors: number; avg_duration_ms: number | null }[];
 
     const exitByPathRows = db
       .prepare(
@@ -286,7 +286,7 @@ export async function GET() {
         path: p.path,
         views: p.views,
         uniqueVisitors: p.unique_visitors,
-        avgDurationSec: Math.round((p.avg_duration_ms || 38000) / 1000),
+        avgDurationSec: Math.round((p.avg_duration_ms || 0) / 1000),
         exits,
         exitRate,
       };
@@ -324,21 +324,32 @@ export async function GET() {
       .all() as { step: string; exits: number }[];
     const stepExitMap = new Map(stepExits.map((s) => [s.step, s.exits]));
 
-    const baseSessions = Math.max(1, stepMap.get("landing") ?? totalSessions);
-    const funnel = funnelSteps.map((st, idx) => {
-      const count = stepMap.get(st.key) ?? 0;
-      const prevCount = idx === 0 ? count : Math.max(1, stepMap.get(funnelSteps[idx - 1].key) ?? 1);
-      const exitsHere = stepExitMap.get(st.key) ?? 0;
-      return {
-        key: st.key,
-        label: st.label,
-        sessions: count,
-        pctOfTotal: Math.round((count / baseSessions) * 100),
-        stepConversionPct: idx === 0 ? 100 : Math.min(100, Math.round((count / prevCount) * 100)),
-        exitsHere,
-        dropOffPct: idx === 0 ? 0 : Math.max(0, 100 - Math.min(100, Math.round((count / prevCount) * 100))),
-      };
-    });
+    const baseSessions = stepMap.get("landing") ?? totalSessions;
+    const funnel =
+      totalSessions === 0 && totalPageViews === 0
+        ? []
+        : funnelSteps.map((st, idx) => {
+            const count = stepMap.get(st.key) ?? 0;
+            const prevCount = idx === 0 ? count : stepMap.get(funnelSteps[idx - 1].key) ?? 0;
+            const exitsHere = stepExitMap.get(st.key) ?? 0;
+            const stepConv =
+              idx === 0
+                ? count > 0
+                  ? 100
+                  : 0
+                : prevCount > 0
+                ? Math.min(100, Math.round((count / prevCount) * 100))
+                : 0;
+            return {
+              key: st.key,
+              label: st.label,
+              sessions: count,
+              pctOfTotal: baseSessions > 0 ? Math.round((count / baseSessions) * 100) : 0,
+              stepConversionPct: stepConv,
+              exitsHere,
+              dropOffPct: idx === 0 || prevCount === 0 ? 0 : Math.max(0, 100 - stepConv),
+            };
+          });
 
     // Traffic sources & devices
     const referrers = db
@@ -665,13 +676,15 @@ export async function POST(req: NextRequest) {
           .replace(/(^-|-$)/g, "");
 
       db.prepare(
-        `INSERT INTO categories (id, short_name, name, bengali_name, subtitle, sort_order, active, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO categories (id, short_name, name, bengali_name, subtitle, description, hero_image, sort_order, active, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(id) DO UPDATE SET
            short_name = excluded.short_name,
            name = excluded.name,
            bengali_name = excluded.bengali_name,
            subtitle = excluded.subtitle,
+           description = excluded.description,
+           hero_image = excluded.hero_image,
            sort_order = excluded.sort_order,
            active = excluded.active,
            updated_at = excluded.updated_at`
@@ -679,8 +692,10 @@ export async function POST(req: NextRequest) {
         slug,
         String(c.shortName || c.name.split(" ")[0]),
         String(c.name),
-        String(c.bengaliName || c.name),
+        String(c.bengaliName || ""),
         String(c.subtitle || ""),
+        String(c.description || ""),
+        String(c.heroImage || ""),
         Number(c.sortOrder ?? 1),
         c.active === false ? 0 : 1,
         now
@@ -688,6 +703,7 @@ export async function POST(req: NextRequest) {
 
       logAudit(user, "save_category", "category", slug, `Saved category "${c.name}"`);
       revalidatePath("/");
+      revalidatePath("/shop");
       return NextResponse.json({ ok: true, id: slug });
     }
 
@@ -755,7 +771,7 @@ export async function POST(req: NextRequest) {
         String(c.subtitle || ""),
         String(c.description || ""),
         String(c.story || c.description || ""),
-        String(c.craftMetric || "Exclusive 1-of-1 Drop · Handcrafted in Bangladesh"),
+        String(c.craftMetric || "Exclusive 1-of-1 Drop · Designed in Bangladesh"),
         String(c.priceRange || "৳ 6,500+"),
         heroImg,
         bannerImg,
@@ -864,7 +880,7 @@ export async function POST(req: NextRequest) {
         String(p.sku || `NK-${slug.slice(0, 6).toUpperCase()}`),
         String(p.name),
         String(p.bengaliName || p.name),
-        String(p.category || "light-shades"),
+        String(p.category || ""),
         collectionId,
         acquiredBy,
         Number(p.priceBDT || 0),
@@ -890,6 +906,8 @@ export async function POST(req: NextRequest) {
 
       logAudit(user, "save_product", "product", slug, `Saved product "${p.name}" (৳${p.priceBDT}, stock: ${stockQty}, collection: ${collectionId || "store"})`);
       revalidatePath("/");
+      revalidatePath("/shop");
+      revalidatePath("/drops");
       revalidatePath(`/pieces/${slug}`);
       if (collectionId) revalidatePath(`/collections/${collectionId}`);
       return NextResponse.json({ ok: true, id: slug });

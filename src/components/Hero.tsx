@@ -6,15 +6,15 @@ import { useStore } from "@/context/StoreContext";
 export default function Hero() {
   const { siteContent } = useStore();
   const heroImage = siteContent.hero_image || "/images/hero-courtyard.png";
-  const eyebrow = siteContent.hero_eyebrow || "The Inaugural Collection";
-  const line1 = siteContent.hero_title_line1 || "Heirlooms for the";
-  const line2 = siteContent.hero_title_line2 || "Bengali home.";
-  const bengali = siteContent.hero_bengali || "আলো, সুতো ও কাঠের কাব্য";
-  const ctaPrimary = siteContent.hero_cta_primary || "Discover the pieces";
+  const eyebrow = siteContent.hero_eyebrow || "Home Decor & Lifestyle";
+  const line1 = siteContent.hero_title_line1 || "Thoughtful objects for";
+  const line2 = siteContent.hero_title_line2 || "your everyday lifestyle.";
+  const bengali = siteContent.hero_bengali || "নকশা";
+  const ctaPrimary = siteContent.hero_cta_primary || "Explore the collection";
   const ctaSecondary = siteContent.hero_cta_secondary || "Our story";
-  const index1 = siteContent.hero_index_1 || "I.  Alo — Light";
-  const index2 = siteContent.hero_index_2 || "II.  Kantha — Thread";
-  const index3 = siteContent.hero_index_3 || "III.  Shindook — Timber";
+  const index1 = siteContent.hero_index_1 || "I.  Alo — Ambient Light";
+  const index2 = siteContent.hero_index_2 || "II.  Kantha — Living Textiles";
+  const index3 = siteContent.hero_index_3 || "III.  Shindook — Home Keepsakes";
 
   return (
     <section id="top" className="relative h-[100svh] min-h-[640px] w-full overflow-hidden bg-espresso text-paper">

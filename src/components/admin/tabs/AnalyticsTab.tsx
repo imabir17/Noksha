@@ -224,7 +224,7 @@ export default function AnalyticsTab() {
                 <div className="h-3 rounded-full bg-a-subtle border border-a-border overflow-hidden">
                   <div
                     className="h-full bg-a-accent rounded-full"
-                    style={{ width: `${Math.max(3, step.pctOfTotal)}%` }}
+                    style={{ width: step.pctOfTotal > 0 ? `${Math.max(3, step.pctOfTotal)}%` : "0%" }}
                   />
                 </div>
               </div>
@@ -265,7 +265,7 @@ export default function AnalyticsTab() {
 
         <Card
           title="Referrers, devices & top pages"
-          description="Where collectors discover Noksha and which pages they visit most."
+          description="Where visitors discover Noksha and which pages they visit most."
           className="lg:col-span-7"
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pb-4 border-b border-a-border">
@@ -273,27 +273,35 @@ export default function AnalyticsTab() {
               <p className="text-[12px] uppercase tracking-[0.04em] text-a-text-3 font-medium mb-2">
                 Top referrers
               </p>
-              <div className="space-y-1.5 text-[13px]">
-                {data.analytics.referrers.map((r) => (
-                  <div key={r.referrer} className="flex items-center justify-between">
-                    <span className="text-a-text-1 truncate">{r.referrer}</span>
-                    <span className="font-num text-a-text-2">{r.sessions}</span>
-                  </div>
-                ))}
-              </div>
+              {data.analytics.referrers.length === 0 ? (
+                <p className="text-[13px] text-a-text-3">No referrer data yet.</p>
+              ) : (
+                <div className="space-y-1.5 text-[13px]">
+                  {data.analytics.referrers.map((r) => (
+                    <div key={r.referrer} className="flex items-center justify-between">
+                      <span className="text-a-text-1 truncate">{r.referrer}</span>
+                      <span className="font-num text-a-text-2">{r.sessions}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
             <div>
               <p className="text-[12px] uppercase tracking-[0.04em] text-a-text-3 font-medium mb-2">
                 Devices
               </p>
-              <div className="space-y-1.5 text-[13px]">
-                {data.analytics.devices.map((d) => (
-                  <div key={d.device} className="flex items-center justify-between">
-                    <span className="capitalize text-a-text-1">{d.device}</span>
-                    <span className="font-num text-a-text-2">{d.sessions} sessions</span>
-                  </div>
-                ))}
-              </div>
+              {data.analytics.devices.length === 0 ? (
+                <p className="text-[13px] text-a-text-3">No device data yet.</p>
+              ) : (
+                <div className="space-y-1.5 text-[13px]">
+                  {data.analytics.devices.map((d) => (
+                    <div key={d.device} className="flex items-center justify-between">
+                      <span className="capitalize text-a-text-1">{d.device}</span>
+                      <span className="font-num text-a-text-2">{d.sessions} sessions</span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
@@ -301,28 +309,39 @@ export default function AnalyticsTab() {
             <p className="text-[12px] uppercase tracking-[0.04em] text-a-text-3 font-medium mb-2">
               Most visited paths
             </p>
-            {data.analytics.topPages.slice(0, 5).map((pg) => (
-              <div
-                key={pg.path}
-                className="py-1.5 flex items-center justify-between gap-3 text-[13px]"
-              >
-                <span className="font-mono text-[12px] text-a-text-1 truncate">{pg.path}</span>
-                <span className="font-num text-[12px] text-a-text-2 shrink-0">
-                  {pg.views} views · {pg.exitRate}% exit
-                </span>
-              </div>
-            ))}
+            {data.analytics.topPages.length === 0 ? (
+              <p className="text-[13px] text-a-text-3">No page views recorded yet.</p>
+            ) : (
+              data.analytics.topPages.slice(0, 5).map((pg) => (
+                <div
+                  key={pg.path}
+                  className="py-1.5 flex items-center justify-between gap-3 text-[13px]"
+                >
+                  <span className="font-mono text-[12px] text-a-text-1 truncate">{pg.path}</span>
+                  <span className="font-num text-[12px] text-a-text-2 shrink-0">
+                    {pg.views} views · {pg.exitRate}% exit
+                  </span>
+                </div>
+              ))
+            )}
           </div>
         </Card>
       </div>
 
       {/* Product Conversion Matrix */}
       <div className="space-y-3">
-        <h2 className="a-title">Top products &amp; collector interest</h2>
+        <h2 className="a-title">Top products &amp; customer interest</h2>
         <DataTable
           columns={productCols}
           rows={[...data.products].sort((a, b) => b.viewsCount - a.viewsCount)}
           getRowId={(p) => p.id}
+          emptyState={
+            <EmptyState
+              icon={<BarChart3 className="w-5 h-5" />}
+              title="No products in catalog yet"
+              description="Product view, bag, and order conversion metrics will appear here once you add products."
+            />
+          }
         />
       </div>
     </div>

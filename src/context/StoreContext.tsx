@@ -4,7 +4,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { usePathname } from "next/navigation";
 import Header from "@/components/Header";
 import BagDrawer, { CartItem } from "@/components/BagDrawer";
-import { DropStatus, FOUNDING_PILLARS, NOKSHA_PRODUCTS, NokshaProduct } from "@/data/nokshaData";
+import { DropStatus, NokshaProduct } from "@/data/nokshaData";
 import { PlacedOrder, PromoRule } from "@/lib/pricing";
 
 export interface StoreCategory {
@@ -13,6 +13,8 @@ export interface StoreCategory {
   name: string;
   bengaliName: string;
   subtitle: string;
+  description?: string;
+  heroImage?: string;
   sortOrder: number;
   active: boolean;
 }
@@ -37,57 +39,6 @@ export interface StoreCollection {
   sortOrder: number;
   active: boolean;
 }
-
-const DEFAULT_CATEGORIES: StoreCategory[] = [
-  {
-    id: "light-shades",
-    shortName: "Alo",
-    name: "Light Shades",
-    bengaliName: "আলো — হাতে বোনা ল্যাম্পশেড",
-    subtitle: "Architectural warmth woven in bamboo, cane, jamdani muslin, and terracotta.",
-    sortOrder: 1,
-    active: true,
-  },
-  {
-    id: "nakshi-kantha",
-    shortName: "Kantha",
-    name: "Nakshi Kanthas",
-    bengaliName: "নকশি কাঁথা — সূচিশিল্পের কাব্য",
-    subtitle: "Hand-embroidered heritage quilts stitched by rural women artisans.",
-    sortOrder: 2,
-    active: true,
-  },
-  {
-    id: "jewelry-boxes",
-    shortName: "Boxes",
-    name: "Wooden Jewelry Boxes",
-    bengaliName: "কাঠের গহনার বাক্স",
-    subtitle: "Heirloom Chittagong teak, rosewood, and Dhamrai lost-wax brass keepsake chests.",
-    sortOrder: 3,
-    active: true,
-  },
-];
-
-const DEFAULT_COLLECTIONS: StoreCollection[] = FOUNDING_PILLARS.map((p, idx) => ({
-  id: `drop-0${idx + 1}`,
-  dropNumber: `Drop 0${idx + 1}`,
-  shortName: `Drop 0${idx + 1}`,
-  title: p.title,
-  bengaliTitle: p.bengaliTitle,
-  subtitle: p.subtitle,
-  description: p.description,
-  story: p.description,
-  craftMetric: p.craftMetric,
-  priceRange: p.priceRange,
-  heroImage: p.heroImage,
-  bannerImage: p.heroImage,
-  accentHex: p.accentHex,
-  exclusivity: "one_of_one",
-  dropStatus: idx === 0 ? "live" : idx === 1 ? "prebooking" : "upcoming",
-  releaseDate: idx === 0 ? "Live Now" : idx === 1 ? "Pre-Booking Open" : "Upcoming Drop",
-  sortOrder: idx + 1,
-  active: true,
-}));
 
 interface StoreContextValue {
   hydrated: boolean;
@@ -149,12 +100,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isAdmin = pathname?.startsWith("/admin");
 
-  const [categories, setCategories] = useState<StoreCategory[]>(DEFAULT_CATEGORIES);
-  const [collections, setCollections] = useState<StoreCollection[]>(DEFAULT_COLLECTIONS);
-  const [products, setProducts] = useState<NokshaProduct[]>(NOKSHA_PRODUCTS);
-  const [promoRules, setPromoRules] = useState<PromoRule[]>([
-    { code: "SHUVO10", discountType: "percent", discountValue: 10, minOrderBDT: 0, label: "10% Inaugural Launch Privilege", active: true },
-  ]);
+  const [categories, setCategories] = useState<StoreCategory[]>([]);
+  const [collections, setCollections] = useState<StoreCollection[]>([]);
+  const [products, setProducts] = useState<NokshaProduct[]>([]);
+  const [promoRules, setPromoRules] = useState<PromoRule[]>([]);
   const [siteContent, setSiteContent] = useState<Record<string, string>>({});
   const [visitorId, setVisitorId] = useState("anon");
   const [sessionId, setSessionId] = useState("sess");
@@ -175,14 +124,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const res = await fetch("/api/store", { cache: "no-store" });
       if (!res.ok) return;
       const data = await res.json();
-      if (Array.isArray(data.categories) && data.categories.length > 0) {
+      if (Array.isArray(data.categories)) {
         setCategories(data.categories);
       }
-      if (Array.isArray(data.collections) && data.collections.length > 0) {
+      if (Array.isArray(data.collections)) {
         setCollections(data.collections);
       }
-      if (Array.isArray(data.products) && data.products.length > 0) {
+      if (Array.isArray(data.products)) {
         setProducts(data.products);
+        const validIds = new Set(data.products.map((p: NokshaProduct) => p.id));
+        setBag((prev) => prev.filter((item) => validIds.has(item.product.id)));
       }
       if (Array.isArray(data.promoCodes)) {
         setPromoRules(data.promoCodes);
@@ -191,7 +142,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         setSiteContent(data.siteContent);
       }
     } catch {
-      // fallback to static defaults
+      // ignore network error
     }
   }, []);
 

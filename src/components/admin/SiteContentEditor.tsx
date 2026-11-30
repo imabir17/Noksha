@@ -250,15 +250,15 @@ export default function SiteContentEditor({
                   { colSpan2: true, mono: true }
                 )}
                 {renderImage("hero_image", "Homepage Hero Image", "/images/hero-courtyard.png")}
-                {renderText("hero_eyebrow", "Hero Eyebrow", "The Inaugural Collection")}
-                {renderText("hero_bengali", "Hero Bengali Tagline", "আলো, সুতো ও কাঠের কাব্য")}
-                {renderText("hero_title_line1", "Hero Headline Line 1", "Heirlooms for the")}
-                {renderText("hero_title_line2", "Hero Headline Line 2 (Italic)", "Bengali home.")}
-                {renderText("hero_cta_primary", "Primary Button Label", "Discover the pieces")}
+                {renderText("hero_eyebrow", "Hero Eyebrow", "Home Decor & Lifestyle")}
+                {renderText("hero_bengali", "Hero Bengali Tagline", "নকশা")}
+                {renderText("hero_title_line1", "Hero Headline Line 1", "Thoughtful objects for")}
+                {renderText("hero_title_line2", "Hero Headline Line 2 (Italic)", "your everyday lifestyle.")}
+                {renderText("hero_cta_primary", "Primary Button Label", "Explore the collection")}
                 {renderText("hero_cta_secondary", "Secondary Link Label", "Our story")}
-                {renderText("hero_index_1", "Corner Index I", "I.  Alo — Light")}
-                {renderText("hero_index_2", "Corner Index II", "II.  Kantha — Thread")}
-                {renderText("hero_index_3", "Corner Index III", "III.  Boxes — Timber")}
+                {renderText("hero_index_1", "Corner Index I", "I.  Alo — Ambient Light")}
+                {renderText("hero_index_2", "Corner Index II", "II.  Kantha — Living Textiles")}
+                {renderText("hero_index_3", "Corner Index III", "III.  Shindook — Home Keepsakes")}
               </div>
             )}
 
@@ -267,35 +267,35 @@ export default function SiteContentEditor({
                 {renderText(
                   "manifesto_eyebrow",
                   "Manifesto Eyebrow",
-                  "নকশা — meaning “design, pattern”",
+                  "নকশা — Home Decor & Everyday Lifestyle",
                   { colSpan2: true }
                 )}
                 {renderText(
                   "manifesto_body",
                   "Manifesto Main Statement",
-                  "We began with three objects every Bengali home has always held dear — a lamp for the evening, a kantha for rest, and a carved box for what we cannot bear to lose. Each is made slowly, by hand, by Bangladeshi Artisans.",
+                  "Noksha is a home decor and lifestyle house shaped for your everyday living — bringing warm ambient light, storied textiles, and timeless objects into modern spaces, proudly rooted in Bangladeshi heritage and craft.",
                   { rows: 3, colSpan2: true }
                 )}
                 {renderText("manifesto_stat_1_num", "Stat 1 Number", "3", { mono: true })}
-                {renderText("manifesto_stat_1_label", "Stat 1 Label", "Craft categories")}
-                {renderText("manifesto_stat_2_num", "Stat 2 Number", "280", { mono: true })}
-                {renderText("manifesto_stat_2_label", "Stat 2 Label", "Hours in one kantha")}
-                {renderText("manifesto_stat_3_num", "Stat 3 Number", "100%", { mono: true })}
-                {renderText("manifesto_stat_3_label", "Stat 3 Label", "Made in Bangladesh")}
-                {renderText("categories_eyebrow", "Categories Eyebrow", "The Categories")}
-                {renderText("categories_title", "Categories Heading", "Three crafts, one house.")}
+                {renderText("manifesto_stat_1_label", "Stat 1 Label", "Living collections")}
+                {renderText("manifesto_stat_2_num", "Stat 2 Number", "1 of 1", { mono: true })}
+                {renderText("manifesto_stat_2_label", "Stat 2 Label", "Collector drop editions")}
+                {renderText("manifesto_stat_3_num", "Stat 3 Number", "Dhaka", { mono: true })}
+                {renderText("manifesto_stat_3_label", "Stat 3 Label", "Designed in Bangladesh")}
+                {renderText("categories_eyebrow", "Categories Eyebrow", "Home & Living")}
+                {renderText("categories_title", "Categories Heading", "Designed for everyday living.")}
                 {renderText(
                   "categories_subtitle",
                   "Categories Description",
-                  "Explore our signature craft categories—available as multi-piece store editions or as one-of-one collector pieces in our numbered Drops.",
+                  "Explore our home decor and lifestyle collections—available as signature living editions for your everyday space or as one-of-one collector works in our numbered Drops.",
                   { rows: 2, colSpan2: true }
                 )}
-                {renderText("shop_eyebrow", "Store Eyebrow", "Curated Store Categories")}
+                {renderText("shop_eyebrow", "Store Eyebrow", "Home Decor & Lifestyle")}
                 {renderText("shop_title", "Store Heading", "The pieces")}
                 {renderText(
                   "shop_subtitle",
                   "Store Subtitle",
-                  "Browse our signature store categories with multi-piece availability.",
+                  "Signature home decor and everyday living pieces ready for your space.",
                   { rows: 2, colSpan2: true }
                 )}
               </div>
@@ -304,33 +304,33 @@ export default function SiteContentEditor({
             {section === "atelier" && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {renderImage("atelier_image", "Atelier Craft Image", "/images/artisan-hands.jpg")}
-                {renderText("atelier_eyebrow", "Atelier Eyebrow", "The Atelier")}
-                {renderText("atelier_caption", "Image Caption", "Hand-stitched in Bangladesh")}
+                {renderText("atelier_eyebrow", "Atelier Eyebrow", "Design & Craft")}
+                {renderText("atelier_caption", "Image Caption", "Rooted in Bangladeshi heritage · Designed for modern living")}
                 {renderText(
                   "atelier_quote",
                   "Pull Quote",
-                  "“Pull the thread too tight and the story loses its softness.”",
+                  "“A home is shaped by the quiet objects you live with every single day.”",
                   { rows: 2, colSpan2: true }
                 )}
-                {renderText("tenet_1_title", "Tenet 01 Title", "A singular story")}
+                {renderText("tenet_1_title", "Tenet 01 Title", "Made for everyday living")}
                 {renderText(
                   "tenet_1_body",
                   "Tenet 01 Body",
-                  "Every Nakshi Kantha is one of a kind — one design, stitched once, never repeated.",
+                  "From warm evening lighting and tactile throws to tabletop keepsakes, each Noksha piece brings calm, lived-in beauty to contemporary homes.",
                   { rows: 2 }
                 )}
-                {renderText("tenet_2_title", "Tenet 02 Title", "Honest materials")}
+                {renderText("tenet_2_title", "Tenet 02 Title", "Honest materials & heritage")}
                 {renderText(
                   "tenet_2_body",
                   "Tenet 02 Body",
-                  "Handloom kora cotton, seasoned bamboo, alluvial terracotta, and solid Bengal hardwood.",
+                  "Handloom cotton, seasoned bamboo, alluvial terracotta, solid hardwood, and cast brass — Bangladeshi materiality reimagined for modern interiors.",
                   { rows: 2 }
                 )}
-                {renderText("tenet_3_title", "Tenet 03 Title", "Wrapped to keep")}
+                {renderText("tenet_3_title", "Tenet 03 Title", "Wrapped to keep or gift")}
                 {renderText(
                   "tenet_3_body",
                   "Tenet 03 Body",
-                  "Each piece leaves our Dhaka studio wrapped in unbleached kora muslin.",
+                  "Every order leaves our Dhaka studio wrapped in unbleached kora muslin with dried marigold.",
                   { rows: 2 }
                 )}
                 {renderText("circle_eyebrow", "Founding Circle Eyebrow", "The Founding Circle")}
@@ -339,7 +339,7 @@ export default function SiteContentEditor({
                 {renderText(
                   "circle_body",
                   "Founding Circle Body",
-                  "Private previews of each batch before release, early access to one-of-one Kanthas, and a founding courtesy.",
+                  "Private previews of each batch before release, early access to one-of-one Drops, and a founding courtesy.",
                   { rows: 2, colSpan2: true }
                 )}
               </div>
@@ -348,27 +348,27 @@ export default function SiteContentEditor({
             {section === "about" && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {renderImage("about_hero_image", "About Hero Banner", "/images/about-shital-pati.jpg")}
-                {renderText("about_hero_eyebrow", "About Eyebrow", "About Noksha · আমাদের গল্প")}
-                {renderText("about_hero_bengali", "About Bengali Tagline", "বাংলার ইতিহাস, নতুন প্রজন্মের গর্ব ও নারীর হাতের সম্মান")}
-                {renderText("about_hero_title_1", "About Headline 1", "Preserving our history.")}
-                {renderText("about_hero_title_2", "About Headline 2", "Empowering the hands that make it.")}
-                {renderText("about_why_title", "Why We Started Heading", "Because a culture lives in what it chooses to keep.", { colSpan2: true })}
+                {renderText("about_hero_eyebrow", "About Eyebrow", "About Noksha · Home Decor & Lifestyle")}
+                {renderText("about_hero_bengali", "About Bengali Tagline", "নকশা")}
+                {renderText("about_hero_title_1", "About Headline 1", "Elevating the spaces")}
+                {renderText("about_hero_title_2", "About Headline 2", "you live in every day.")}
+                {renderText("about_why_title", "Why We Started Heading", "Where contemporary living meets timeless heritage.", { colSpan2: true })}
                 {renderText(
                   "about_why_p1",
                   "Why We Started — Paragraph 1",
-                  "Noksha (নকশা) began with a deeply personal question: as our homes become more modern, why must our own history and craftsmanship disappear from them?",
+                  "Noksha (নকশা) was founded as a contemporary home decor and lifestyle brand with a simple conviction: the objects surrounding your everyday rituals should feel warm, intentional, and enduring.",
                   { rows: 2, colSpan2: true }
                 )}
                 {renderText(
                   "about_mission_title",
                   "Mission Headline",
-                  "To preserve Bangladeshi heritage, pass it to the next generation, and uplift the women and artisans behind every piece.",
+                  "To shape a modern home decor and lifestyle brand rooted in Bangladeshi heritage—crafted for the way you live every day.",
                   { rows: 2, colSpan2: true }
                 )}
                 {renderText(
                   "about_vision_title",
                   "Vision Headline",
-                  "A world where Bangladeshi craft is celebrated as timeless luxury—and every maker thrives with pride.",
+                  "To become Bangladesh’s defining home and lifestyle house—bringing quiet luxury and cultural soul into modern homes.",
                   { rows: 2, colSpan2: true }
                 )}
                 {renderImage("about_pillar_1_image", "Purpose Pillar I Image", "/images/kantha-crimson-padma.png")}
@@ -389,12 +389,12 @@ export default function SiteContentEditor({
                   "Each Drop curates singular one-of-one works across Light Shades, Nakshi Kanthas, and Wooden Jewelry Boxes.",
                   { rows: 3, colSpan2: true }
                 )}
-                {renderText("shop_page_eyebrow", "Shop Page Eyebrow", "Complete Noksha Archive & Store")}
+                {renderText("shop_page_eyebrow", "Shop Page Eyebrow", "Noksha Home Decor & Lifestyle")}
                 {renderText("shop_page_title", "Shop Page Headline", "Shop All Pieces")}
                 {renderText(
                   "shop_page_description",
                   "Shop Page Description",
-                  "Every creation from our atelier in one place—browse multi-stock signature store pieces alongside singular one-of-one collector works.",
+                  "Thoughtful home decor and lifestyle objects designed for everyday living — browse signature multi-piece essentials alongside singular one-of-one collector works.",
                   { rows: 2, colSpan2: true }
                 )}
               </div>
@@ -405,10 +405,10 @@ export default function SiteContentEditor({
                 {renderImage("brand_logo_dark", "Dark Brand Logo", "/brand/noksha-logo.png")}
                 {renderImage("brand_logo_light", "Light Brand Logo", "/brand/noksha-logo-light.png")}
                 {renderImage("brand_mark", "Brand Mark", "/brand/noksha-mark.png")}
-                {renderText("footer_tagline_bengali", "Footer Bengali Tagline", "নকশা — বাংলার হাতের কাজ", { colSpan2: true })}
+                {renderText("footer_tagline_bengali", "Footer Bengali Tagline", "নকশা", { colSpan2: true })}
                 {renderText("whatsapp_number", "WhatsApp Client Care Number", "8801973673217", { mono: true })}
                 {renderText("support_email", "Support Email", "atelier@noksha.bd")}
-                {renderText("footer_copyright", "Copyright Line", "© 2026 Noksha · Handcrafted in Bangladesh", { colSpan2: true })}
+                {renderText("footer_copyright", "Copyright Line", "© 2026 Noksha · Home Decor & Everyday Lifestyle", { colSpan2: true })}
                 {renderText("free_delivery_threshold", "Free Delivery Threshold (BDT)", "8000", { mono: true })}
                 {renderText("delivery_dhaka", "Inside Dhaka Fee (BDT)", "120", { mono: true })}
                 {renderText("delivery_outside", "Outside Dhaka Fee (BDT)", "200", { mono: true })}
@@ -439,14 +439,14 @@ export default function SiteContentEditor({
                   />
                   <div className="absolute inset-0 p-5 flex flex-col justify-end bg-a-overlay text-a-on-ink">
                     <p className="text-[12px] uppercase tracking-[0.18em] opacity-85">
-                      {val("hero_eyebrow", "The Inaugural Collection")}
+                      {val("hero_eyebrow", "Home Decor & Lifestyle")}
                     </p>
                     <p className="font-display text-2xl leading-tight mt-1">
-                      {val("hero_title_line1", "Heirlooms for the")}{" "}
-                      <em>{val("hero_title_line2", "Bengali home.")}</em>
+                      {val("hero_title_line1", "Thoughtful objects for")}{" "}
+                      <em>{val("hero_title_line2", "your everyday lifestyle.")}</em>
                     </p>
                     <p className="font-bengali text-[13px] opacity-90 mt-1">
-                      {val("hero_bengali", "আলো, সুতো ও কাঠের কাব্য")}
+                      {val("hero_bengali", "নকশা")}
                     </p>
                   </div>
                 </div>
@@ -456,12 +456,12 @@ export default function SiteContentEditor({
             {section === "manifesto" && (
               <div className="p-5 rounded-[10px] bg-a-subtle border border-a-border space-y-4">
                 <p className="text-[12px] uppercase tracking-[0.12em] text-a-accent-text">
-                  {val("manifesto_eyebrow", "নকশা — meaning “design, pattern”")}
+                  {val("manifesto_eyebrow", "নকশা — Home Decor & Everyday Lifestyle")}
                 </p>
                 <p className="font-display text-xl leading-snug text-a-text-1">
                   {val(
                     "manifesto_body",
-                    "We began with three objects every Bengali home has always held dear…"
+                    "Noksha is a home decor and lifestyle house shaped for your everyday living…"
                   )}
                 </p>
                 <div className="grid grid-cols-3 gap-2 pt-3 border-t border-a-border text-center">
@@ -470,20 +470,20 @@ export default function SiteContentEditor({
                       {val("manifesto_stat_1_num", "3")}
                     </p>
                     <p className="text-[12px] text-a-text-3">
-                      {val("manifesto_stat_1_label", "Craft categories")}
+                      {val("manifesto_stat_1_label", "Living collections")}
                     </p>
                   </div>
                   <div>
                     <p className="font-num text-lg font-semibold text-a-text-1">
-                      {val("manifesto_stat_2_num", "280")}
+                      {val("manifesto_stat_2_num", "1 of 1")}
                     </p>
                     <p className="text-[12px] text-a-text-3">
-                      {val("manifesto_stat_2_label", "Hours")}
+                      {val("manifesto_stat_2_label", "Collector drops")}
                     </p>
                   </div>
                   <div>
                     <p className="font-num text-lg font-semibold text-a-text-1">
-                      {val("manifesto_stat_3_num", "100%")}
+                      {val("manifesto_stat_3_num", "Dhaka")}
                     </p>
                     <p className="text-[12px] text-a-text-3">
                       {val("manifesto_stat_3_label", "Bangladesh")}
@@ -501,7 +501,7 @@ export default function SiteContentEditor({
                   className="w-full h-40 object-cover rounded-[10px] border border-a-border"
                 />
                 <p className="font-display text-xl italic text-a-text-1">
-                  {val("atelier_quote", "“Pull the thread too tight and the story loses its softness.”")}
+                  {val("atelier_quote", "“A home is shaped by the quiet objects you live with every single day.”")}
                 </p>
               </div>
             )}
@@ -514,11 +514,11 @@ export default function SiteContentEditor({
                   className="w-full h-36 object-cover rounded-[10px] border border-a-border"
                 />
                 <p className="font-display text-xl text-a-text-1">
-                  {val("about_hero_title_1", "Preserving our history.")}{" "}
-                  <em>{val("about_hero_title_2", "Empowering the hands that make it.")}</em>
+                  {val("about_hero_title_1", "Elevating the spaces")}{" "}
+                  <em>{val("about_hero_title_2", "you live in every day.")}</em>
                 </p>
                 <p className="text-[13px] text-a-text-2">
-                  {val("about_why_p1", "Noksha began with a deeply personal question…")}
+                  {val("about_why_p1", "Noksha was founded as a contemporary home decor and lifestyle brand…")}
                 </p>
               </div>
             )}
@@ -550,7 +550,7 @@ export default function SiteContentEditor({
                   className="h-8 w-auto object-contain"
                 />
                 <p className="font-bengali text-a-text-1">
-                  {val("footer_tagline_bengali", "নকশা — বাংলার হাতের কাজ")}
+                  {val("footer_tagline_bengali", "নকশা")}
                 </p>
                 <div className="pt-2 border-t border-a-border font-num text-[12px] text-a-text-2 space-y-1">
                   <p>WhatsApp: +{val("whatsapp_number", "8801973673217")}</p>

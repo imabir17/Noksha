@@ -72,7 +72,17 @@ export default function DropsView({
       {/* 2. Numbered Drops Showcase */}
       <section className="kantha-bg bg-paper px-5 py-16 sm:px-10 sm:py-24">
         <div className="mx-auto max-w-[1440px] space-y-24">
-          {activeCollections.map((drop, i) => {
+          {activeCollections.length === 0 ? (
+            <div className="border border-[var(--hairline)] bg-cream/50 px-6 py-20 text-center">
+              <p className="eyebrow text-gold">Collector Releases</p>
+              <p className="font-display mt-4 text-3xl font-light text-ink sm:text-4xl">
+                Upcoming one-of-one Exclusive Drops are being curated in our studio.
+              </p>
+              <Link href="/shop" className="press btn-solid mt-8 inline-block">
+                Explore Store Pieces
+              </Link>
+            </div>
+          ) : activeCollections.map((drop, i) => {
             const dropPieces = activeProducts.filter((p) => p.collectionId === drop.id);
             const flip = i % 2 === 1;
 

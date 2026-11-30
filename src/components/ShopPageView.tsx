@@ -112,14 +112,14 @@ export default function ShopPageView({
           <div className="border-b border-[var(--hairline)] pb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
               <p className="eyebrow text-gold">
-                {siteContent.shop_page_eyebrow || "Complete Noksha Archive & Store"}
+                {siteContent.shop_page_eyebrow || "Noksha Home Decor & Lifestyle"}
               </p>
               <h1 className="font-display mt-4 text-5xl font-light leading-none sm:text-7xl">
                 {siteContent.shop_page_title || <>Shop <em>All Pieces</em></>}
               </h1>
               <p className="mt-4 max-w-2xl text-[0.95rem] leading-relaxed text-ink-soft">
                 {siteContent.shop_page_description ||
-                  "Every creation from our atelier in one place—browse multi-stock signature store pieces alongside singular one-of-one collector works from our numbered Drops."}
+                  "Thoughtful home decor and lifestyle objects designed for everyday living — browse signature multi-piece essentials alongside singular one-of-one collector works from our numbered Drops."}
               </p>
             </div>
             <p className="eyebrow !text-[0.62rem] text-mute shrink-0">

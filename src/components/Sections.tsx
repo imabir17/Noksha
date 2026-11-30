@@ -9,18 +9,18 @@ import { useStore } from "@/context/StoreContext";
 const HOUSE_TENETS = [
   {
     no: "01",
-    title: "A singular story",
-    body: "Every Nakshi Kantha is one of a kind — one design, stitched once, never repeated. Our light shades and carved chests are curated in small editions.",
+    title: "Made for everyday living",
+    body: "From warm evening lighting and tactile throws to tabletop keepsakes, each Noksha piece is proportioned to bring calm, lived-in beauty to contemporary homes.",
   },
   {
     no: "02",
-    title: "Honest materials",
-    body: "Handloom kora cotton, seasoned bamboo, alluvial terracotta, and solid Bengal hardwood with cast brass — never synthetic veneer.",
+    title: "Honest materials & heritage",
+    body: "Handloom cotton, seasoned bamboo, alluvial terracotta, solid hardwood, and cast brass — Bangladeshi materiality reimagined for modern interiors.",
   },
   {
     no: "03",
-    title: "Wrapped to keep",
-    body: "Each piece leaves our Dhaka studio wrapped in unbleached kora muslin with dried marigold.",
+    title: "Wrapped to keep or gift",
+    body: "Every order leaves our Dhaka studio wrapped in unbleached kora muslin with dried marigold — thoughtful from our hands to your home.",
   },
 ];
 
@@ -58,11 +58,11 @@ export function Atelier() {
         <div className="absolute inset-0 bg-gradient-to-t from-espresso via-espresso/30 to-transparent" />
         <div className="relative mx-auto flex h-full max-w-[1440px] items-end px-5 pb-16 sm:px-10 sm:pb-24">
           <Reveal className="max-w-3xl">
-            <p className="eyebrow text-gold-soft">{siteContent.atelier_eyebrow || "The Atelier"}</p>
+            <p className="eyebrow text-gold-soft">{siteContent.atelier_eyebrow || "Design & Craft"}</p>
             <blockquote className="font-display mt-6 text-4xl font-light leading-[1.15] sm:text-6xl">
-              {siteContent.atelier_quote || "“Pull the thread too tight and the story loses its softness.”"}
+              {siteContent.atelier_quote || "“A home is shaped by the quiet objects you live with every single day.”"}
             </blockquote>
-            <p className="eyebrow mt-6 text-paper/60">{siteContent.atelier_caption || "Hand-stitched in Bangladesh"}</p>
+            <p className="eyebrow mt-6 text-paper/60">{siteContent.atelier_caption || "Rooted in Bangladeshi heritage · Designed for modern living"}</p>
           </Reveal>
         </div>
       </div>
@@ -215,15 +215,15 @@ export function Footer() {
     <footer className="bg-espresso text-paper">
       <div className="mx-auto max-w-[1440px] px-5 pt-16 sm:px-10">
         <div className="flex flex-col items-center text-center">
-          <img src={siteContent.brand_logo_light || "/brand/noksha-logo-light.png"} alt="Noksha — Handcrafted in Bangladesh" className="h-16 w-auto sm:h-20" />
+          <img src={siteContent.brand_logo_light || "/brand/noksha-logo-light.png"} alt="Noksha — Your Everyday Lifestyle" className="h-16 w-auto sm:h-20" />
           <p className="font-bengali mt-8 text-lg font-light text-paper/60">
-            {siteContent.footer_tagline_bengali || "নকশা — বাংলার হাতের কাজ"}
+            {siteContent.footer_tagline_bengali || "নকশা"}
           </p>
         </div>
 
         <div className="mt-12 grid gap-12 border-t border-[var(--hairline-light)] py-12 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <p className="eyebrow !text-[0.6rem] text-gold-soft">{siteContent.footer_atelier_title || "Online Atelier"}</p>
+            <p className="eyebrow !text-[0.6rem] text-gold-soft">{siteContent.footer_atelier_title || "Noksha Studio"}</p>
             <p className="mt-5 text-sm leading-[1.9] text-paper/70 whitespace-pre-line">
               {siteContent.footer_atelier_lines || "Dhaka, Bangladesh\nDispatched nationwide\nSat – Thu, 11 AM – 7 PM"}
             </p>
@@ -241,12 +241,12 @@ export function Footer() {
               <li><Link className="nav-link" href="/drops">Exclusive Drops</Link></li>
               <li><a className="nav-link" href="/#categories">Categories</a></li>
               <li><Link className="nav-link" href="/track-order">Track Order</Link></li>
-              <li><a className="nav-link" href="/#atelier">The Atelier</a></li>
+              <li><a className="nav-link" href="/#atelier">Design &amp; Craft</a></li>
               <li><a className="nav-link" href="/#circle">Founding Circle</a></li>
             </ul>
           </div>
           <div>
-            <p className="eyebrow !text-[0.6rem] text-gold-soft">Letters from the looms</p>
+            <p className="eyebrow !text-[0.6rem] text-gold-soft">Notes on home &amp; living</p>
             {done ? (
               <p className="swap-fade mt-5 text-sm text-paper/70">Thank you — our next letter is on its way to you.</p>
             ) : (
@@ -286,7 +286,7 @@ export function Footer() {
 
         <div className="flex flex-col items-center justify-between gap-4 border-t border-[var(--hairline-light)] py-8 text-paper/45 sm:flex-row">
           <p className="eyebrow !text-[0.58rem]">
-            {siteContent.footer_copyright || "© 2026 Noksha · Handcrafted in Bangladesh"}
+            {siteContent.footer_copyright || "© 2026 Noksha · Home Decor & Everyday Lifestyle"}
           </p>
           <p className="eyebrow !text-[0.58rem]">
             {siteContent.footer_payments_note || "Cash on delivery · UddoktaPay · bKash · Nagad · Cards"}

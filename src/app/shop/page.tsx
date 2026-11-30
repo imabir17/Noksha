@@ -5,9 +5,9 @@ import { getAllCategories, getAllProducts } from "@/lib/db";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Shop All Pieces | NOKSHA — নকশা",
+  title: "Shop Home Decor & Lifestyle | NOKSHA — নকশা",
   description:
-    "Browse all Noksha creations—regular multi-stock Light Shades, Nakshi Kanthas, and Wooden Jewelry Boxes alongside one-of-one Exclusive Drop pieces.",
+    "Explore Noksha's home decor and everyday lifestyle pieces — sculptural lighting, artisanal textiles, and solid hardwood keepsakes alongside one-of-one Exclusive Drops.",
 };
 
 export default function ShopPage() {

@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import AboutView from "@/components/AboutView";
 
 export const metadata: Metadata = {
-  title: "Our Story, Mission & Vision | NOKSHA — Handcrafted in Bangladesh",
+  title: "Our Story, Mission & Vision | NOKSHA — Home Decor & Lifestyle",
   description:
-    "Why we started Noksha: preserving Bangladeshi history and craft heritage, inspiring the younger generation, and empowering women and artisans across Bangladesh.",
+    "Discover Noksha: a contemporary home decor and lifestyle brand bringing timeless Bangladeshi design, artisan heritage, and everyday warmth into modern living.",
 };
 
 export default function AboutPage() {

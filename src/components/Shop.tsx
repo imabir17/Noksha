@@ -90,7 +90,7 @@ export default function Shop({ category, onCategory, onQuickAdd }: ShopProps) {
       <div className="mx-auto max-w-[1440px]">
         <Reveal className="text-center">
           <p className="eyebrow text-gold">
-            {siteContent.shop_eyebrow || "Curated Store Categories"}
+            {siteContent.shop_eyebrow || "Home Decor & Lifestyle"}
           </p>
           <h2 className="font-display mt-5 text-5xl font-light sm:text-7xl">
             {siteContent.shop_title || <>The <em>pieces</em></>}
@@ -98,7 +98,7 @@ export default function Shop({ category, onCategory, onQuickAdd }: ShopProps) {
           <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-ink-soft">
             {siteContent.shop_subtitle || (
               <>
-                Browse our signature store categories with multi-piece availability. Looking for one-of-one collector pieces? Visit our{" "}
+                Signature home decor and everyday living pieces ready for your space. Looking for one-of-one collector works? Visit our{" "}
                 <Link href="/drops" className="text-ink underline underline-offset-4 hover:text-gold">
                   Exclusive Drops
                 </Link>
@@ -153,6 +153,27 @@ export default function Shop({ category, onCategory, onQuickAdd }: ShopProps) {
         </Reveal>
 
         {/* Product Grid */}
+        {products.length === 0 ? (
+          <Reveal className="mt-16 border border-[var(--hairline)] bg-cream/50 px-6 py-20 text-center">
+            <p className="eyebrow text-gold">
+              {storeProducts.length === 0 ? "New Collection Coming Soon" : "No Pieces in This Category Yet"}
+            </p>
+            <p className="font-display mt-4 text-3xl font-light text-ink sm:text-4xl">
+              {storeProducts.length === 0
+                ? "Our new home decor and everyday lifestyle pieces are arriving soon."
+                : "Pieces for this category are currently being prepared in our studio."}
+            </p>
+            {category !== "all" && storeProducts.length > 0 && (
+              <button
+                type="button"
+                onClick={() => onCategory("all")}
+                className="press btn-solid mt-8 cursor-pointer"
+              >
+                View all pieces
+              </button>
+            )}
+          </Reveal>
+        ) : (
         <div className="mt-16 grid grid-cols-1 gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-10 lg:gap-y-20">
           {products.map((p, i) => {
             const isCollectionPiece = Boolean(p.collectionId && p.collectionId.trim() !== "");
@@ -280,6 +301,7 @@ export default function Shop({ category, onCategory, onQuickAdd }: ShopProps) {
             );
           })}
         </div>
+        )}
       </div>
     </section>
   );

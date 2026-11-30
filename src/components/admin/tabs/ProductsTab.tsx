@@ -40,13 +40,13 @@ import {
 
 const DEFAULT_ACCENT = NOKSHA_PALETTE.gold;
 
-function makeEmptyProduct(): Partial<DbProduct> {
+function makeEmptyProduct(defaultCategory = ""): Partial<DbProduct> {
   return {
     id: "",
     sku: "",
     name: "",
     bengaliName: "",
-    category: "light-shades",
+    category: defaultCategory,
     collectionId: "",
     acquiredBy: "",
     priceBDT: 5500,
@@ -57,14 +57,14 @@ function makeEmptyProduct(): Partial<DbProduct> {
     status: "ready",
     statusLabel: "In Stock",
     region: "Bangladesh",
-    artisanHours: 42,
-    artisanHoursLabel: "42 Hours Handcrafted",
+    artisanHours: 40,
+    artisanHoursLabel: "40 Hours Handcrafted",
     materials: "",
     dimensions: "",
     story: "",
     care: "",
-    image: "/images/light-jamdani-pendant.png",
-    gallery: ["/images/light-jamdani-pendant.png"],
+    image: "",
+    gallery: [],
     accentColor: DEFAULT_ACCENT,
     colors: [{ name: "Signature", hex: DEFAULT_ACCENT }],
   };
@@ -127,9 +127,9 @@ export default function ProductsTab() {
   useEffect(() => {
     if (triggerNewCounter !== lastTriggerRef.current) {
       lastTriggerRef.current = triggerNewCounter;
-      openEditor(makeEmptyProduct());
+      openEditor(makeEmptyProduct(data.categories?.[0]?.id || ""));
     }
-  }, [triggerNewCounter]);
+  }, [data.categories, triggerNewCounter]);
 
   useEffect(() => {
     if (editParam) {
@@ -216,6 +216,9 @@ export default function ProductsTab() {
 
     if (!editingProduct.name || !editingProduct.name.trim()) {
       nextErrors.name = "Product title is required.";
+    }
+    if (!editingProduct.category || !editingProduct.category.trim()) {
+      nextErrors.category = "Select or create a store category first.";
     }
     if (!editingProduct.priceBDT || editingProduct.priceBDT <= 0) {
       nextErrors.priceBDT = "Selling price must be greater than ৳0.";
@@ -466,13 +469,13 @@ export default function ProductsTab() {
     <div className="space-y-6">
       <PageHeader
         title="Products & Inventory"
-        description="Manage multi-stock store editions across Light Shades, Nakshi Kanthas, and Wooden Jewelry Boxes alongside singular 1-of-1 Drop pieces."
+        description="Manage your home decor and everyday lifestyle store editions alongside singular 1-of-1 Drop pieces."
         actions={
           <Button
             variant="primary"
             leftIcon={<Plus className="w-4 h-4 text-a-accent" />}
             kbd="N"
-            onClick={() => openEditor(makeEmptyProduct())}
+            onClick={() => openEditor(makeEmptyProduct(data.categories?.[0]?.id || ""))}
           >
             New product
           </Button>
@@ -533,12 +536,28 @@ export default function ProductsTab() {
           emptyState={
             <EmptyState
               icon={<Package className="w-5 h-5" />}
-              title="No pieces match this filter"
-              description="Try clearing your search query or add a new handcrafted piece to the catalog."
+              title={data.products.length === 0 ? "Your catalog is empty" : "No pieces match this filter"}
+              description={
+                data.products.length === 0
+                  ? (data.categories?.length ?? 0) === 0
+                    ? "Start by creating your store categories in Drops & Categories, then add your first product."
+                    : "Add your first home decor or lifestyle product to publish it on the storefront."
+                  : "Try clearing your search query or switching category filters."
+              }
               action={
-                <Button variant="secondary" size="sm" onClick={() => openEditor(makeEmptyProduct())}>
-                  Add new product
-                </Button>
+                (data.categories?.length ?? 0) === 0 && data.products.length === 0 ? (
+                  <Button variant="secondary" size="sm" onClick={() => setActiveTab("collections")}>
+                    Create categories first
+                  </Button>
+                ) : (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => openEditor(makeEmptyProduct(data.categories?.[0]?.id || ""))}
+                  >
+                    Add new product
+                  </Button>
+                )
               }
             />
           }
@@ -667,21 +686,52 @@ export default function ProductsTab() {
                     placeholder="e.g. NK-STD-012"
                   />
                 </Field>
-                <Field label="Store category" required>
+                <Field
+                  label="Store category"
+                  required
+                  error={errors.category}
+                  action={
+                    (data.categories || []).length === 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          closeEditor();
+                          setActiveTab("collections");
+                        }}
+                        className="text-[12px] font-medium text-a-accent-text hover:underline cursor-pointer"
+                      >
+                        Create category →
+                      </button>
+                    ) : undefined
+                  }
+                >
                   <Select
-                    value={editingProduct.category || "light-shades"}
-                    onChange={(e) =>
+                    value={editingProduct.category || ""}
+                    onChange={(e) => {
                       setEditingProduct({
                         ...editingProduct,
                         category: e.target.value as PillarId,
-                      })
-                    }
+                      });
+                      if (errors.category) setErrors((prev) => ({ ...prev, category: "" }));
+                    }}
                   >
-                    {(data.categories || []).map((cat) => (
-                      <option key={cat.id} value={cat.id}>
-                        {cat.name} ({cat.shortName})
-                      </option>
-                    ))}
+                    {(data.categories || []).length === 0 ? (
+                      <option value="">No categories yet — create one first</option>
+                    ) : (
+                      <>
+                        {!editingProduct.category && (
+                          <option value="">Select a category…</option>
+                        )}
+                        {(data.categories || []).map((cat) => (
+                          <option key={cat.id} value={cat.id}>
+                            {cat.name}
+                            {cat.shortName && cat.shortName !== cat.name
+                              ? ` (${cat.shortName})`
+                              : ""}
+                          </option>
+                        ))}
+                      </>
+                    )}
                   </Select>
                 </Field>
                 <Field label="Edition / Drop assignment">

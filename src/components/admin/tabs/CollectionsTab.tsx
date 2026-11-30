@@ -44,7 +44,7 @@ function makeEmptyCollection(nextNum: number): Partial<DbCollection> {
     subtitle: "",
     description: "",
     story: "",
-    craftMetric: "Exclusive 1-of-1 Drop · Handcrafted in Bangladesh",
+    craftMetric: "Exclusive 1-of-1 Drop · Designed in Bangladesh",
     priceRange: "৳ 6,500 – ৳ 18,000",
     heroImage: "/images/hero-courtyard.png",
     bannerImage: "/images/hero-courtyard.png",
@@ -64,6 +64,8 @@ function makeEmptyCategory(nextSort: number): Partial<DbCategory> {
     name: "",
     bengaliName: "",
     subtitle: "",
+    description: "",
+    heroImage: "",
     sortOrder: nextSort,
     active: true,
   };
@@ -72,14 +74,16 @@ function makeEmptyCategory(nextSort: number): Partial<DbCategory> {
 export default function CollectionsTab() {
   const { data, postAction, notify, triggerNewCounter } = useAdmin();
 
-  const [subTab, setSubTab] = useState<"drops" | "categories">("drops");
+  const [subTab, setSubTab] = useState<"drops" | "categories">(
+    (data.categories?.length ?? 0) === 0 ? "categories" : "drops"
+  );
   const [viewMode, setViewMode] = useState<"table" | "grid">("table");
 
   // Drop Drawer state
   const [editingCollection, setEditingCollection] = useState<Partial<DbCollection> | null>(null);
   const [colSnapshot, setColSnapshot] = useState("");
   const [colErrors, setColErrors] = useState<Record<string, string>>({});
-  const [uploadingField, setUploadingField] = useState<"heroImage" | "bannerImage" | null>(null);
+  const [uploadingField, setUploadingField] = useState<"heroImage" | "bannerImage" | "catHeroImage" | null>(null);
   const [savingCol, setSavingCol] = useState(false);
 
   // Category Drawer state
@@ -111,7 +115,7 @@ export default function CollectionsTab() {
     if (triggerNewCounter !== lastTriggerRef.current) {
       lastTriggerRef.current = triggerNewCounter;
       if (subTab === "categories") {
-        openCategoryDrawer(makeEmptyCategory((data.categories?.length ?? 3) + 1));
+        openCategoryDrawer(makeEmptyCategory((data.categories?.length ?? 0) + 1));
       } else {
         openCollectionDrawer(makeEmptyCollection(data.collections.length + 1));
       }
@@ -127,6 +131,27 @@ export default function CollectionsTab() {
     if (!editingCategory) return false;
     return JSON.stringify(editingCategory) !== catSnapshot;
   }, [editingCategory, catSnapshot]);
+
+  const uploadCategoryImage = async (file: File) => {
+    if (!file || !editingCategory) return;
+    setUploadingField("catHeroImage");
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+      const out = await res.json();
+      if (res.ok && out.url) {
+        setEditingCategory((prev) => ({ ...prev, heroImage: out.url }));
+        notify("Uploaded category image");
+      } else {
+        notify(out.error || "Upload failed", { variant: "error" });
+      }
+    } catch {
+      notify("Upload error", { variant: "error" });
+    } finally {
+      setUploadingField(null);
+    }
+  };
 
   const uploadCollectionImage = async (file: File, field: "heroImage" | "bannerImage") => {
     if (!file || !editingCollection) return;
@@ -495,8 +520,17 @@ export default function CollectionsTab() {
           emptyState={
             <EmptyState
               icon={<Layers className="w-5 h-5" />}
-              title="No store categories configured"
-              description="Add product categories like Light Shades, Nakshi Kanthas, and Wooden Jewelry Boxes."
+              title="No store categories configured yet"
+              description="Add your store categories (e.g. Ambient Lighting, Living Textiles, Tableware, Home Accents) to organize your products."
+              action={
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => openCategoryDrawer(makeEmptyCategory((data.categories?.length ?? 0) + 1))}
+                >
+                  Create first category
+                </Button>
+              }
             />
           }
         />
@@ -775,19 +809,19 @@ export default function CollectionsTab() {
                 onChange={(e) =>
                   setEditingCategory({ ...editingCategory, name: e.target.value })
                 }
-                placeholder="e.g. Wooden Jewelry Boxes"
+                placeholder="e.g. Ambient Lighting, Tableware, Cushions"
               />
             </Field>
-            <Field label="Short heritage label">
+            <Field label="Short label (tab / badge)">
               <Input
                 value={editingCategory.shortName || ""}
                 onChange={(e) =>
                   setEditingCategory({ ...editingCategory, shortName: e.target.value })
                 }
-                placeholder="e.g. Alo, Kantha, Boxes"
+                placeholder="e.g. Lighting, Tableware, Textiles"
               />
             </Field>
-            <Field label="Bengali name (বাংলা নাম)">
+            <Field label="Bengali name (বাংলা নাম — optional)">
               <Input
                 value={editingCategory.bengaliName || ""}
                 onChange={(e) =>
@@ -795,15 +829,55 @@ export default function CollectionsTab() {
                 }
               />
             </Field>
-            <Field label="Category subtitle">
-              <Textarea
-                rows={2}
+            <Field label="Short subtitle (italic lead)">
+              <Input
                 value={editingCategory.subtitle || ""}
                 onChange={(e) =>
                   setEditingCategory({ ...editingCategory, subtitle: e.target.value })
                 }
+                placeholder="e.g. Warm sculptural lighting for modern rooms"
               />
             </Field>
+            <Field label="Category description (shown on homepage)">
+              <Textarea
+                rows={3}
+                value={editingCategory.description || ""}
+                onChange={(e) =>
+                  setEditingCategory({ ...editingCategory, description: e.target.value })
+                }
+                placeholder="Describe this home decor & lifestyle collection…"
+              />
+            </Field>
+            <div className="p-3 rounded-[10px] bg-a-subtle border border-a-border space-y-2">
+              {editingCategory.heroImage && (
+                <img
+                  src={editingCategory.heroImage}
+                  alt={editingCategory.name || "Category preview"}
+                  className="w-full h-32 object-cover rounded-[6px] border border-a-border"
+                />
+              )}
+              <Field label="Category feature image (optional — defaults to first piece image)">
+                <Input
+                  value={editingCategory.heroImage || ""}
+                  onChange={(e) =>
+                    setEditingCategory({ ...editingCategory, heroImage: e.target.value })
+                  }
+                  placeholder="/images/..."
+                />
+              </Field>
+              <label className="admin-press inline-flex items-center gap-1.5 h-8 px-3 rounded-[8px] bg-a-surface border border-a-border text-[12px] font-medium cursor-pointer">
+                <Upload className="w-3.5 h-3.5 text-a-accent" />
+                <span>{uploadingField === "catHeroImage" ? "Uploading…" : "Upload category image"}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) =>
+                    e.target.files?.[0] && uploadCategoryImage(e.target.files[0])
+                  }
+                  className="hidden"
+                />
+              </label>
+            </div>
             <Field label="Sort order">
               <Input
                 type="number"
@@ -817,6 +891,17 @@ export default function CollectionsTab() {
                 }
               />
             </Field>
+            <label className="inline-flex items-center gap-2 text-[13px] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={editingCategory.active !== false}
+                onChange={(e) =>
+                  setEditingCategory({ ...editingCategory, active: e.target.checked })
+                }
+                className="w-4 h-4 accent-[var(--a-ink-btn)]"
+              />
+              <span className="font-medium text-a-text-1">Visible on storefront</span>
+            </label>
           </div>
         )}
       </Drawer>

@@ -245,7 +245,7 @@ export default function PromosTab() {
                     <div className="h-1.5 rounded-full bg-a-subtle overflow-hidden">
                       <div
                         className="h-full bg-a-accent rounded-full"
-                        style={{ width: p.maxUses > 0 ? `${pctUsed}%` : "12%" }}
+                        style={{ width: p.maxUses > 0 ? `${pctUsed}%` : p.usedCount > 0 ? "12%" : "0%" }}
                       />
                     </div>
                   </div>

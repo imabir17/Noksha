@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ProductDetailView from "@/components/ProductDetailView";
-import { NOKSHA_PRODUCTS } from "@/data/nokshaData";
 import { getAllProducts, getProductById } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +11,7 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const product = getProductById(id) ?? NOKSHA_PRODUCTS.find((p) => p.id === id);
+  const product = getProductById(id);
   if (!product) {
     return { title: "Piece Not Found | NOKSHA" };
   }
@@ -29,7 +28,7 @@ export default async function PiecePage({
 }) {
   const { id } = await params;
   const allProducts = getAllProducts(false);
-  const product = getProductById(id) ?? NOKSHA_PRODUCTS.find((p) => p.id === id);
+  const product = getProductById(id);
 
   if (!product) {
     notFound();

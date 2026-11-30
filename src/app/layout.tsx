@@ -27,13 +27,13 @@ const notoBengali = Noto_Serif_Bengali({
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://itsnoksha.com"),
-  title: "NOKSHA — Handcrafted in Bangladesh",
+  title: "NOKSHA — Home Decor & Your Everyday Lifestyle",
   description:
-    "Noksha (নকশা) is a Bangladeshi house of heirloom craft: woven bamboo and Jamdani light, hand-stitched Nakshi Kanthas, and brass-inlaid Chittagong teak jewellery boxes.",
+    "Noksha (নকশা) is a contemporary home decor and lifestyle brand rooted in Bangladeshi heritage — sculptural lighting, artisanal textiles, solid timber keepsakes, and objects for everyday living.",
   openGraph: {
-    title: "NOKSHA — Handcrafted in Bangladesh",
+    title: "NOKSHA — Home Decor & Your Everyday Lifestyle",
     description:
-      "Noksha (নকশা) is a Bangladeshi house of heirloom craft: woven bamboo and Jamdani light, hand-stitched Nakshi Kanthas, and brass-inlaid Chittagong teak jewellery boxes.",
+      "Noksha (নকশা) is a contemporary home decor and lifestyle brand rooted in Bangladeshi heritage — sculptural lighting, artisanal textiles, solid timber keepsakes, and objects for everyday living.",
     url: "https://itsnoksha.com",
     siteName: "NOKSHA",
     locale: "en_US",

@@ -80,7 +80,7 @@ export default function Header({
             />
             <img
               src={logoDark}
-              alt="Noksha — Handcrafted in Bangladesh"
+              alt="Noksha — Your Everyday Lifestyle"
               className="absolute inset-0 h-full w-full object-contain"
               style={{ opacity: solid ? 1 : 0 }}
             />
@@ -123,7 +123,7 @@ export default function Header({
               </Link>
             ))}
           </nav>
-          <p className="eyebrow mt-12 px-8 text-mute">Dhaka · Online Atelier · Nationwide Delivery</p>
+          <p className="eyebrow mt-12 px-8 text-mute">Dhaka · Home Decor &amp; Lifestyle · Nationwide Delivery</p>
         </div>
       )}
     </>

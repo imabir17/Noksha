@@ -41,12 +41,10 @@ export default function ProductDetailView({ product, related }: ProductDetailVie
 
   const categoryObj = categories.find((c) => c.id === liveProduct.category);
   const categoryLabel = categoryObj
-    ? `${categoryObj.shortName} — ${categoryObj.name}`
-    : liveProduct.category === "light-shades"
-    ? "Alo — Light Shades"
-    : liveProduct.category === "nakshi-kantha"
-    ? "Kantha — Nakshi Kanthas"
-    : "Wooden Jewelry Boxes";
+    ? categoryObj.shortName && categoryObj.shortName !== categoryObj.name
+      ? `${categoryObj.shortName} — ${categoryObj.name}`
+      : categoryObj.name
+    : liveProduct.category || "Home & Living";
 
   return (
     <>
