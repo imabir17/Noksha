@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import type Database from "better-sqlite3";
 import { getDb, syncDbToSupabase } from "@/lib/db";
+import { parseOrderNotes, serializeOrderNotes } from "@/components/admin/adminTypes";
 
 function ensureCancellationCols(db: Database.Database) {
   const cols = db.prepare("PRAGMA table_info(orders)").all() as { name: string }[];
@@ -201,12 +202,19 @@ export async function POST(req: NextRequest) {
       note: `Cancellation requested: ${reason}`,
     });
 
-    const nextInternalNotes = [
-      order.internal_notes,
-      `[CUSTOMER CANCELLATION REQUESTED at ${new Date(now).toLocaleString("en-GB")}]: ${reason}`,
-    ]
-      .filter(Boolean)
-      .join("\n");
+    // Append as a structured CRM note (legacy plain-text notes are preserved)
+    const existingNotes = parseOrderNotes(order.internal_notes);
+    const nextInternalNotes = serializeOrderNotes([
+      {
+        id: `n_${Date.now().toString(36)}c`,
+        text: `Customer requested cancellation: ${reason}`,
+        by: "Customer (tracking page)",
+        at: now,
+        tag: "customer",
+        pinned: true,
+      },
+      ...existingNotes,
+    ]);
 
     db.prepare(
       `UPDATE orders

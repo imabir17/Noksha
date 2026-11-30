@@ -24,6 +24,7 @@ import {
   toBdWhatsApp,
 } from "../adminTypes";
 import { useAdmin } from "../hooks/useAdminData";
+import OrderNotes from "./OrderNotes";
 import {
   Badge,
   Button,
@@ -212,6 +213,25 @@ export default function OrdersTab() {
           },
         },
       }
+    );
+  };
+
+  const saveInternalNotes = async (serialized: string): Promise<boolean> => {
+    if (!activeOrder) return false;
+    setInternalNoteDraft(serialized);
+    return postAction(
+      {
+        action: "update_order",
+        id: activeOrder.id,
+        status: optimisticStatus || activeOrder.status,
+        paymentStatus: paymentDraft,
+        courierName: courierDraft,
+        trackingCode: trackingDraft,
+        internalNotes: serialized,
+        note: "",
+      },
+      "Note saved",
+      { silent: true }
     );
   };
 
@@ -943,16 +963,12 @@ export default function OrdersTab() {
                     placeholder="Auto-saves when you click out"
                   />
                 </Field>
-                <Field label="Internal staff notes" className="sm:col-span-2">
-                  <Textarea
-                    rows={2}
-                    value={internalNoteDraft}
-                    onChange={(e) => setInternalNoteDraft(e.target.value)}
-                    onBlur={() => autoSaveLogistics()}
-                    placeholder="Private packaging or client-care notes…"
-                  />
-                </Field>
               </div>
+            </div>
+
+            {/* 5b. CRM-style internal notes */}
+            <div className="p-4 rounded-[10px] bg-a-surface border border-a-border">
+              <OrderNotes raw={activeOrder.internalNotes || ""} onSave={saveInternalNotes} />
             </div>
 
             {/* 6. Timeline */}

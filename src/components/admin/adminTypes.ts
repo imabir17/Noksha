@@ -100,6 +100,66 @@ export function computeAdminMetrics(data: AdminPayload | null): AdminMetrics | n
   };
 }
 
+export type NoteTag = "general" | "packaging" | "payment" | "delivery" | "customer";
+
+export const NOTE_TAGS: { id: NoteTag; label: string }[] = [
+  { id: "general", label: "General" },
+  { id: "packaging", label: "Packaging" },
+  { id: "payment", label: "Payment" },
+  { id: "delivery", label: "Delivery" },
+  { id: "customer", label: "Customer" },
+];
+
+export interface OrderNote {
+  id: string;
+  text: string;
+  by: string;
+  at: string;
+  tag: NoteTag;
+  pinned: boolean;
+  editedAt?: string;
+}
+
+/** Parse the `internal_notes` column. Legacy plain text becomes one "earlier" note. */
+export function parseOrderNotes(raw: string | null | undefined): OrderNote[] {
+  const value = (raw || "").trim();
+  if (!value) return [];
+  if (value.startsWith("{")) {
+    try {
+      const parsed = JSON.parse(value) as { notes?: Partial<OrderNote>[] };
+      if (Array.isArray(parsed.notes)) {
+        return parsed.notes
+          .filter((n) => n && typeof n.text === "string" && n.text.trim())
+          .map((n, i) => ({
+            id: n.id || `n_${i}`,
+            text: String(n.text),
+            by: n.by || "Studio staff",
+            at: n.at || "",
+            tag: (NOTE_TAGS.some((t) => t.id === n.tag) ? n.tag : "general") as NoteTag,
+            pinned: Boolean(n.pinned),
+            editedAt: n.editedAt,
+          }));
+      }
+    } catch {
+      // fall through to legacy handling
+    }
+  }
+  return [
+    {
+      id: "legacy",
+      text: value,
+      by: "Studio staff",
+      at: "",
+      tag: "general",
+      pinned: false,
+    },
+  ];
+}
+
+export function serializeOrderNotes(notes: OrderNote[]): string {
+  return notes.length ? JSON.stringify({ v: 1, notes }) : "";
+}
+
 export function formatRelativeTime(iso: string | null | undefined): string {
   if (!iso) return "Never";
   const time = new Date(iso).getTime();
