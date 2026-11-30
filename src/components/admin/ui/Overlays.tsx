@@ -16,7 +16,16 @@ function Portal({ children }: { children: React.ReactNode }) {
 import { Button, IconButton } from "./Primitives";
 import { Input, Field } from "./Forms";
 
-function useFocusTrap(open: boolean, containerRef: React.RefObject<HTMLElement | null>, onClose: () => void) {
+function useFocusTrap(
+  open: boolean,
+  containerRef: React.RefObject<HTMLElement | null>,
+  onClose: () => void
+) {
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
   useEffect(() => {
     if (!open) return;
     const prevFocus = document.activeElement as HTMLElement | null;
@@ -24,6 +33,17 @@ function useFocusTrap(open: boolean, containerRef: React.RefObject<HTMLElement |
     const timer = setTimeout(() => {
       const root = containerRef.current;
       if (!root) return;
+      // Do not steal focus if the user has already clicked an element inside the overlay
+      if (document.activeElement && root.contains(document.activeElement)) {
+        return;
+      }
+      const firstInput = root.querySelector<HTMLElement>(
+        'input:not([disabled]):not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea:not([disabled]), select:not([disabled])'
+      );
+      if (firstInput) {
+        firstInput.focus();
+        return;
+      }
       const focusables = root.querySelectorAll<HTMLElement>(
         'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
       );
@@ -35,7 +55,7 @@ function useFocusTrap(open: boolean, containerRef: React.RefObject<HTMLElement |
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.stopPropagation();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (e.key === "Tab" && containerRef.current) {
@@ -63,7 +83,7 @@ function useFocusTrap(open: boolean, containerRef: React.RefObject<HTMLElement |
       document.removeEventListener("keydown", onKeyDown);
       prevFocus?.focus?.();
     };
-  }, [open, containerRef, onClose]);
+  }, [open, containerRef]);
 }
 
 export function Drawer({
