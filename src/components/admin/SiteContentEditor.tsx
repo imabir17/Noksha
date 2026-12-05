@@ -326,11 +326,11 @@ export default function SiteContentEditor({
                   "Handloom cotton, seasoned bamboo, alluvial terracotta, solid hardwood, and cast brass — Bangladeshi materiality reimagined for modern interiors.",
                   { rows: 2 }
                 )}
-                {renderText("tenet_3_title", "Tenet 03 Title", "Wrapped to keep or gift")}
+                {renderText("tenet_3_title", "Tenet 03 Title", "Packed to keep or gift")}
                 {renderText(
                   "tenet_3_body",
                   "Tenet 03 Body",
-                  "Every order leaves our Dhaka studio wrapped in unbleached kora muslin with dried marigold.",
+                  "Every order leaves our Dhaka studio carefully packed and gift-ready — thoughtful from our hands to your home.",
                   { rows: 2 }
                 )}
                 {renderText("circle_eyebrow", "Founding Circle Eyebrow", "The Founding Circle")}

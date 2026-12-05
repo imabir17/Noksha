@@ -131,7 +131,7 @@ export default function BagDrawer({
                   maxLength={140}
                 />
                 <p className="mt-3 text-xs leading-relaxed text-mute">
-                  Every piece is wrapped in kora muslin with dried marigold, at no charge.
+                  Every order is carefully packed and gift-ready, at no extra charge.
                 </p>
               </div>
 

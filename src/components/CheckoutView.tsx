@@ -554,7 +554,7 @@ export default function CheckoutView() {
                     : "Place order"}
                 </button>
                 <p className="mt-4 text-center text-xs leading-relaxed text-ink-soft">
-                  Wrapped in kora muslin at no charge. Refundable only if opened in front of the delivery person and found damaged, or if the delivered item does not match what was promised.
+                  Carefully packed and gift-ready at no extra charge. Refundable only if opened in front of the delivery person and found damaged, or if the delivered item does not match what was promised.
                 </p>
               </div>
             </aside>

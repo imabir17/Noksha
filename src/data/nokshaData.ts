@@ -107,7 +107,7 @@ export const LAUNCH_ROADMAP: LaunchMilestone[] = [
     timing: "Available for Immediate Dhaka & Nationwide Dispatch",
     state: "live",
     summary:
-      "Our debut release of woven light shades, hand-stitched Nakshi Kanthas, and inlaid teak jewellery chests—ready to ship in complimentary muslin wrapping.",
+      "Our debut release of woven light shades, hand-stitched Nakshi Kanthas, and inlaid teak jewellery chests—carefully packed and gift-ready to ship.",
     highlights: ["6 Core Signatures Ready to Ship", "10% Privilege via Code SHUVO10", "Numbered Certificate of Authenticity"],
   },
   {

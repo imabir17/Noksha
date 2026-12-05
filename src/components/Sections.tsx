@@ -19,8 +19,8 @@ const HOUSE_TENETS = [
   },
   {
     no: "03",
-    title: "Wrapped to keep or gift",
-    body: "Every order leaves our Dhaka studio wrapped in unbleached kora muslin with dried marigold — thoughtful from our hands to your home.",
+    title: "Packed to keep or gift",
+    body: "Every order leaves our Dhaka studio carefully packed and gift-ready — thoughtful from our hands to your home.",
   },
 ];
 

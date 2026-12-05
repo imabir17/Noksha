@@ -388,7 +388,7 @@ function seedIfNeeded(db: Database.Database) {
   if (contentCount === 0) {
     const defaults: Record<string, string> = {
       announcement_enabled: "false",
-      announcement_text: "Complimentary kora muslin wrapping on orders over ৳ 8,000",
+      announcement_text: "Complimentary delivery on orders over ৳ 8,000 · Gift-ready studio packaging",
       hero_eyebrow: "Home Decor & Lifestyle",
       hero_title_line1: "Thoughtful objects for",
       hero_title_line2: "your everyday lifestyle.",
@@ -430,6 +430,28 @@ function seedIfNeeded(db: Database.Database) {
       ],
       ["footer_tagline_bengali", "নকশা — বাংলার হাতের কাজ", "নকশা"],
       ["footer_copyright", "© 2026 Noksha · Handcrafted in Bangladesh", "© 2026 Noksha · Home Decor & Everyday Lifestyle"],
+      [
+        "announcement_text",
+        "Complimentary kora muslin wrapping on orders over ৳ 8,000",
+        "Complimentary delivery on orders over ৳ 8,000 · Gift-ready studio packaging",
+      ],
+      ["tenet_3_title", "Wrapped to keep", "Packed to keep or gift"],
+      ["tenet_3_title", "Wrapped to keep or gift", "Packed to keep or gift"],
+      [
+        "tenet_3_body",
+        "Each piece leaves our Dhaka studio wrapped in unbleached kora muslin with dried marigold.",
+        "Every order leaves our Dhaka studio carefully packed and gift-ready — thoughtful from our hands to your home.",
+      ],
+      [
+        "tenet_3_body",
+        "Every order leaves our Dhaka studio wrapped in unbleached kora muslin with dried marigold.",
+        "Every order leaves our Dhaka studio carefully packed and gift-ready — thoughtful from our hands to your home.",
+      ],
+      [
+        "tenet_3_body",
+        "Every order leaves our Dhaka studio wrapped in unbleached kora muslin with dried marigold — thoughtful from our hands to your home.",
+        "Every order leaves our Dhaka studio carefully packed and gift-ready — thoughtful from our hands to your home.",
+      ],
     ];
     const updateIfLegacy = db.prepare(
       "UPDATE site_content SET value = ?, updated_at = ? WHERE key = ? AND value = ?"
