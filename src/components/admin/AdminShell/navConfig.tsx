@@ -6,6 +6,7 @@ import {
   BarChart3,
   FileText,
   Layers,
+  Megaphone,
   Package,
   Settings,
   Shield,
@@ -16,6 +17,11 @@ import {
   Users,
   XCircle,
 } from "lucide-react";
+import {
+  getActiveLockoutBanner,
+  parsePopupBanners,
+  POPUP_BANNERS_CONTENT_KEY,
+} from "@/lib/popupBanners";
 import { AdminMetrics, AdminPayload, AdminTab, canAccessSection } from "../adminTypes";
 
 export interface NavItemDef {
@@ -35,6 +41,10 @@ export interface NavGroupDef {
 }
 
 export function buildNavGroups(data: AdminPayload, metrics: AdminMetrics): NavGroupDef[] {
+  const popupBanners = parsePopupBanners(data.siteContent?.[POPUP_BANNERS_CONTENT_KEY]);
+  const activePopupsCount = popupBanners.filter((b) => b.active).length;
+  const hasLiveLockout = Boolean(getActiveLockoutBanner(popupBanners, "/"));
+
   const raw: NavGroupDef[] = [
     {
       group: "Overview",
@@ -136,6 +146,15 @@ export function buildNavGroups(data: AdminPayload, metrics: AdminMetrics): NavGr
     {
       group: "Workspace",
       items: [
+        {
+          id: "popups",
+          label: "Popups & Lockout",
+          shortLabel: "Popups",
+          group: "Workspace",
+          icon: <Megaphone className="w-4 h-4 shrink-0" strokeWidth={1.75} />,
+          badge: activePopupsCount,
+          alertBadge: hasLiveLockout,
+        },
         {
           id: "content",
           label: "Site Content CMS",

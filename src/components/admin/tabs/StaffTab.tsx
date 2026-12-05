@@ -37,6 +37,7 @@ const SECTION_LABELS: Record<string, string> = {
   abandoned: "Abandoned Carts",
   leads: "Waitlist & Leads",
   promos: "Promo Codes",
+  popups: "Popups & Lockout",
   content: "Site Content CMS",
   staff: "Staff & Roles",
   audit: "Activity Audit Log",

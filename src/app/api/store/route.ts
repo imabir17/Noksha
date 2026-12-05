@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { convertMatchingWaitlistLeads, ensureFreshDb, getAllCategories, getAllCollections, getAllProducts, getAllPromoCodes, getDb, getSiteContentMap, syncDbToSupabase } from "@/lib/db";
+import { getActiveLockoutBanner, parsePopupBanners, POPUP_BANNERS_CONTENT_KEY } from "@/lib/popupBanners";
 
 export async function GET() {
   try {
@@ -89,6 +90,18 @@ export async function POST(req: NextRequest) {
     }
 
     if (action === "place_order") {
+      const contentMap = getSiteContentMap();
+      const lockout = getActiveLockoutBanner(
+        parsePopupBanners(contentMap[POPUP_BANNERS_CONTENT_KEY]),
+        "/checkout"
+      );
+      if (lockout) {
+        return NextResponse.json(
+          { error: "Our store is not yet open for orders." },
+          { status: 403 }
+        );
+      }
+
       const order = body.order;
       if (!order || !order.id) {
         return NextResponse.json({ error: "Invalid order payload" }, { status: 400 });

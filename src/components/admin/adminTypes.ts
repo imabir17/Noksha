@@ -13,6 +13,7 @@ export type AdminTab =
   | "promos"
   | "abandoned"
   | "leads"
+  | "popups"
   | "content"
   | "staff"
   | "audit";
@@ -28,6 +29,7 @@ export const ALL_ADMIN_TABS: AdminTab[] = [
   "promos",
   "abandoned",
   "leads",
+  "popups",
   "content",
   "staff",
   "audit",

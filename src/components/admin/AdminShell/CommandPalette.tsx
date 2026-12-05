@@ -114,6 +114,16 @@ export function CommandPalette({
         onSelect: () => onNewAction("promos"),
       });
     }
+    if (navItems.some((n) => n.id === "popups")) {
+      items.push({
+        id: "act:new-popup",
+        group: "Quick Actions",
+        label: "New popup or lockout banner",
+        sub: "Configure timed popup or non-skippable Opening Soon gate",
+        icon: <Plus className="w-4 h-4 text-a-accent" />,
+        onSelect: () => onNewAction("popups"),
+      });
+    }
     items.push({
       id: "act:copy-digest",
       group: "Quick Actions",

@@ -137,11 +137,11 @@ export function Sidebar({
         </div>
 
         {/* Grouped Navigation — Regular Weight (font-normal), Fixed Without Scrolling */}
-        <nav className="px-2.5 space-y-3" aria-label="Studio navigation">
+        <nav className="px-2.5 space-y-2" aria-label="Studio navigation">
           {groups.map((group) => (
             <div key={group.group} className="space-y-0.5">
               {!collapsed && (
-                <p className="px-2.5 pb-1 text-[12px] leading-4 font-normal uppercase tracking-[0.04em] text-a-text-3">
+                <p className="px-2.5 pb-0.5 text-[12px] leading-4 font-normal uppercase tracking-[0.04em] text-a-text-3">
                   {group.group}
                 </p>
               )}
@@ -155,7 +155,7 @@ export function Sidebar({
                     aria-current={active ? "page" : undefined}
                     className={`admin-press relative w-full flex items-center ${
                       collapsed ? "justify-center px-0" : "justify-between px-2.5"
-                    } gap-2 h-[34px] rounded-[8px] text-[14px] font-normal whitespace-nowrap cursor-pointer ${
+                    } gap-2 h-[32px] rounded-[8px] text-[14px] font-normal whitespace-nowrap cursor-pointer ${
                       active
                         ? "bg-a-surface text-a-text-1 shadow-[var(--a-shadow-card)] ring-1 ring-a-border"
                         : "text-a-text-2 hover:text-a-text-1 hover:bg-a-subtle"

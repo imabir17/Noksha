@@ -1,10 +1,16 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Header from "@/components/Header";
 import BagDrawer, { CartItem } from "@/components/BagDrawer";
+import PopupBannerHost from "@/components/PopupBannerOverlay";
 import { DropStatus, NokshaProduct } from "@/data/nokshaData";
+import {
+  getActiveLockoutBanner,
+  parsePopupBanners,
+  POPUP_BANNERS_CONTENT_KEY,
+} from "@/lib/popupBanners";
 import { PlacedOrder, PromoRule } from "@/lib/pricing";
 
 export interface StoreCategory {
@@ -115,6 +121,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [reserved, setReserved] = useState<string[]>([]);
   const [lastOrder, setLastOrder] = useState<PlacedOrder | null>(null);
   const [hydrated, setHydrated] = useState(false);
+  const [storeLoaded, setStoreLoaded] = useState(false);
 
   const pageEnteredAtRef = useRef<number>(Date.now());
   const currentStepRef = useRef<string>("landing");
@@ -143,7 +150,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       }
     } catch {
       // ignore network error
+    } finally {
+      setStoreLoaded(true);
     }
+  }, []);
+
+  useEffect(() => {
+    const fallbackTimer = setTimeout(() => setStoreLoaded(true), 2200);
+    return () => clearTimeout(fallbackTimer);
   }, []);
 
   useEffect(() => {
@@ -333,6 +347,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const bagCount = bag.reduce((s, i) => s + i.quantity, 0);
 
+  const popupBanners = useMemo(
+    () => parsePopupBanners(siteContent[POPUP_BANNERS_CONTENT_KEY]),
+    [siteContent]
+  );
+
+  const activeLockout = useMemo(
+    () => (!isAdmin ? getActiveLockoutBanner(popupBanners, pathname || "/") : null),
+    [isAdmin, pathname, popupBanners]
+  );
+
   return (
     <StoreContext.Provider
       value={{
@@ -363,38 +387,57 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         refreshStore,
       }}
     >
-      {!isAdmin && siteContent.announcement_enabled === "true" && siteContent.announcement_text && (
-        <div className="bg-espresso text-paper text-center py-2 px-4 text-xs tracking-widest uppercase border-b border-[var(--hairline-light)]">
-          {siteContent.announcement_text}
-        </div>
-      )}
-      {!isAdmin && (
-        <Header
-          bagCount={bagCount}
-          onOpenBag={openBag}
-          logoLight={siteContent.brand_logo_light || "/brand/noksha-logo-light.png"}
-          logoDark={siteContent.brand_logo_dark || "/brand/noksha-logo.png"}
-          transparentHero={
-            pathname === "/" ||
-            pathname === "/about" ||
-            pathname === "/drops" ||
-            Boolean(pathname?.startsWith("/collections/"))
-          }
+      {!isAdmin && !storeLoaded ? (
+        <div className="min-h-screen bg-paper" />
+      ) : activeLockout ? (
+        <PopupBannerHost
+          banners={[activeLockout]}
+          pathname={pathname || "/"}
+          siteContent={siteContent}
         />
-      )}
-      {children}
-      {!isAdmin && bagOpen && (
-        <BagDrawer
-          items={bag}
-          promo={promo}
-          promoRules={promoRules}
-          giftNote={giftNote}
-          onPromo={setPromo}
-          onGiftNote={setGiftNote}
-          onQty={updateQty}
-          onRemove={removeItem}
-          onClose={closeBag}
-        />
+      ) : (
+        <>
+          {!isAdmin && siteContent.announcement_enabled === "true" && siteContent.announcement_text && (
+            <div className="bg-espresso text-paper text-center py-2 px-4 text-xs tracking-widest uppercase border-b border-[var(--hairline-light)]">
+              {siteContent.announcement_text}
+            </div>
+          )}
+          {!isAdmin && (
+            <Header
+              bagCount={bagCount}
+              onOpenBag={openBag}
+              logoLight={siteContent.brand_logo_light || "/brand/noksha-logo-light.png"}
+              logoDark={siteContent.brand_logo_dark || "/brand/noksha-logo.png"}
+              transparentHero={
+                pathname === "/" ||
+                pathname === "/about" ||
+                pathname === "/drops" ||
+                Boolean(pathname?.startsWith("/collections/"))
+              }
+            />
+          )}
+          {children}
+          {!isAdmin && bagOpen && (
+            <BagDrawer
+              items={bag}
+              promo={promo}
+              promoRules={promoRules}
+              giftNote={giftNote}
+              onPromo={setPromo}
+              onGiftNote={setGiftNote}
+              onQty={updateQty}
+              onRemove={removeItem}
+              onClose={closeBag}
+            />
+          )}
+          {!isAdmin && popupBanners.length > 0 && (
+            <PopupBannerHost
+              banners={popupBanners}
+              pathname={pathname || "/"}
+              siteContent={siteContent}
+            />
+          )}
+        </>
       )}
     </StoreContext.Provider>
   );

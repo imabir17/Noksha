@@ -31,6 +31,7 @@ import CustomersTab from "./tabs/CustomersTab";
 import AbandonedTab from "./tabs/AbandonedTab";
 import LeadsTab from "./tabs/LeadsTab";
 import PromosTab from "./tabs/PromosTab";
+import PopupsTab from "./tabs/PopupsTab";
 import ContentTab from "./tabs/ContentTab";
 import StaffTab from "./tabs/StaffTab";
 import AuditTab from "./tabs/AuditTab";
@@ -191,7 +192,7 @@ export default function AdminCommandCentre() {
       }
 
       if (k.toLowerCase() === "n") {
-        if (["products", "collections", "promos", "staff"].includes(activeTab)) {
+        if (["products", "collections", "promos", "popups", "staff"].includes(activeTab)) {
           e.preventDefault();
           setTriggerNewCounter((c) => c + 1);
         }
@@ -441,6 +442,7 @@ export default function AdminCommandCentre() {
             {activeTab === "abandoned" && <AbandonedTab />}
             {activeTab === "leads" && <LeadsTab />}
             {activeTab === "promos" && <PromosTab />}
+            {activeTab === "popups" && <PopupsTab />}
             {activeTab === "content" && <ContentTab />}
             {activeTab === "staff" && <StaffTab />}
             {activeTab === "audit" && <AuditTab />}
