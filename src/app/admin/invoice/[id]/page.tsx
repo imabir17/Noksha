@@ -76,7 +76,7 @@ export default async function InvoicePage({
               className="h-12 w-auto object-contain"
             />
             <p className="text-xs text-neutral-500 mt-2">
-              Noksha · Home Decor &amp; Lifestyle · Dhaka, Bangladesh · +880 1973-673217
+              Noksha · Online Store · Bangladesh · +880 1973-673217
             </p>
           </div>
           <div className="text-right">
@@ -191,7 +191,7 @@ export default async function InvoicePage({
         )}
 
         <div className="mt-10 pt-6 border-t border-neutral-200 flex items-center justify-between text-xs text-neutral-500">
-          <span>Gift-ready studio packaging · Home Decor &amp; Everyday Lifestyle</span>
+          <span>Gift-ready packaging · Home Decor &amp; Everyday Lifestyle</span>
           <span>Thank you for choosing Noksha (নকশা)</span>
         </div>
       </div>

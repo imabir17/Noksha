@@ -114,7 +114,7 @@ export function makeOpeningSoonLockoutPreset(): PopupBanner {
     eyebrow: "Opening Soon",
     bengaliLine: "নকশা — শীঘ্রই আসছে",
     headline: "Something thoughtful is taking shape.",
-    body: "Our Dhaka studio is preparing the next chapter of Noksha. Leave your email below and we will write to you the moment our doors open.",
+    body: "We are preparing our upcoming online collection of home decor and everyday lifestyle pieces. Leave your email below and we will notify you as soon as we launch.",
     ctaLabel: "",
     ctaUrl: "",
     showEmailCapture: true,
@@ -240,7 +240,11 @@ export function parsePopupBanners(raw: string | undefined | null): PopupBanner[]
         eyebrow: b.eyebrow ?? "",
         bengaliLine: b.bengaliLine ?? "",
         headline: b.headline ?? "",
-        body: b.body ?? "",
+        body:
+          b.body ===
+          "Our Dhaka studio is preparing the next chapter of Noksha. Leave your email below and we will write to you the moment our doors open."
+            ? "We are preparing our upcoming online collection of home decor and everyday lifestyle pieces. Leave your email below and we will notify you as soon as we launch."
+            : b.body ?? "",
         ctaLabel: b.ctaLabel ?? "",
         ctaUrl: b.ctaUrl ?? "",
         showEmailCapture: Boolean(b.showEmailCapture),

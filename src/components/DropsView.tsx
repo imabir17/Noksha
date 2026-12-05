@@ -76,7 +76,7 @@ export default function DropsView({
             <div className="border border-[var(--hairline)] bg-cream/50 px-6 py-20 text-center">
               <p className="eyebrow text-gold">Collector Releases</p>
               <p className="font-display mt-4 text-3xl font-light text-ink sm:text-4xl">
-                Upcoming one-of-one Exclusive Drops are being curated in our studio.
+                Upcoming one-of-one Exclusive Drops are arriving soon.
               </p>
               <Link href="/shop" className="press btn-solid mt-8 inline-block">
                 Explore Store Pieces

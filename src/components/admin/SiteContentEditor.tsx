@@ -246,7 +246,7 @@ export default function SiteContentEditor({
                 {renderText(
                   "announcement_text",
                   "Top announcement text",
-                  "Complimentary delivery on orders over ৳ 8,000 · Gift-ready studio packaging",
+                  "Complimentary delivery on orders over ৳ 8,000 · Gift-ready packaging",
                   { colSpan2: true, mono: true }
                 )}
                 {renderImage("hero_image", "Homepage Hero Image", "/images/hero-courtyard.png")}
@@ -330,7 +330,7 @@ export default function SiteContentEditor({
                 {renderText(
                   "tenet_3_body",
                   "Tenet 03 Body",
-                  "Every order leaves our Dhaka studio carefully packed and gift-ready — thoughtful from our hands to your home.",
+                  "Every order is carefully packed and arrives gift-ready — thoughtful from our hands to your home.",
                   { rows: 2 }
                 )}
               </div>
@@ -397,8 +397,15 @@ export default function SiteContentEditor({
                 {renderImage("brand_logo_light", "Light Brand Logo", "/brand/noksha-logo-light.png")}
                 {renderImage("brand_mark", "Brand Mark", "/brand/noksha-mark.png")}
                 {renderText("footer_tagline_bengali", "Footer Bengali Tagline", "নকশা", { colSpan2: true })}
+                {renderText("footer_atelier_title", "Footer Column 1 Heading", "Online Store")}
+                {renderText(
+                  "footer_atelier_lines",
+                  "Footer Column 1 Lines",
+                  "100% Online · Bangladesh\nNationwide home delivery\nOrder online anytime",
+                  { rows: 3 }
+                )}
                 {renderText("whatsapp_number", "WhatsApp Client Care Number", "8801973673217", { mono: true })}
-                {renderText("support_email", "Support Email", "atelier@noksha.bd")}
+                {renderText("support_email", "Support Email", "hello@itsnoksha.com")}
                 {renderText("footer_copyright", "Copyright Line", "© 2026 Noksha · Home Decor & Everyday Lifestyle", { colSpan2: true })}
                 {renderText("free_delivery_threshold", "Free Delivery Threshold (BDT)", "8000", { mono: true })}
                 {renderText("delivery_dhaka", "Inside Dhaka Fee (BDT)", "120", { mono: true })}
@@ -419,7 +426,7 @@ export default function SiteContentEditor({
               <div className="space-y-3">
                 {contentDraft.announcement_enabled === "true" && (
                   <div className="py-1.5 px-3 rounded-[6px] bg-a-ink-btn text-a-on-ink text-[12px] text-center font-num">
-                    {val("announcement_text", "Complimentary delivery on orders over ৳ 8,000 · Gift-ready studio packaging")}
+                    {val("announcement_text", "Complimentary delivery on orders over ৳ 8,000 · Gift-ready packaging")}
                   </div>
                 )}
                 <div className="relative rounded-[10px] overflow-hidden aspect-[16/10] bg-a-ink-btn">

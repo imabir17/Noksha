@@ -277,8 +277,8 @@ export default function ProductDetailView({ product, related }: ProductDetailVie
                       </p>
                       <p className="text-sm leading-relaxed text-ink-soft">
                         {isCollectionPiece
-                          ? "This 1-of-1 drop piece is currently open for pre-booking. Reserve without deposit — our atelier concierge will contact you directly to finalize your acquisition."
-                          : "Currently in preparation for the next workshop batch. Reserve without deposit — we will contact you before release."}
+                          ? "This 1-of-1 drop piece is currently open for pre-booking. Reserve without deposit — our client care team will contact you directly to finalize your order."
+                          : "Currently in preparation for the next release. Reserve without deposit — we will contact you as soon as it is ready."}
                       </p>
                       <input
                         className="field mt-4"

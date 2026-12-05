@@ -960,7 +960,7 @@ export default function PopupsTab() {
                       }
                       className="w-4 h-4 accent-[var(--a-ink-btn)]"
                     />
-                    <span>Show WhatsApp Atelier button</span>
+                    <span>Show WhatsApp button</span>
                   </label>
                 </div>
               </section>

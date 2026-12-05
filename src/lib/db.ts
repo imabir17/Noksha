@@ -388,7 +388,7 @@ function seedIfNeeded(db: Database.Database) {
   if (contentCount === 0) {
     const defaults: Record<string, string> = {
       announcement_enabled: "false",
-      announcement_text: "Complimentary delivery on orders over ৳ 8,000 · Gift-ready studio packaging",
+      announcement_text: "Complimentary delivery on orders over ৳ 8,000 · Gift-ready packaging",
       hero_eyebrow: "Home Decor & Lifestyle",
       hero_title_line1: "Thoughtful objects for",
       hero_title_line2: "your everyday lifestyle.",
@@ -400,7 +400,7 @@ function seedIfNeeded(db: Database.Database) {
       footer_copyright: "© 2026 Noksha · Home Decor & Everyday Lifestyle",
       whatsapp_number: "8801973673217",
       merchant_number: "01700-665742",
-      support_email: "atelier@noksha.bd",
+      support_email: "hello@itsnoksha.com",
       free_delivery_threshold: "8000",
       delivery_dhaka: "120",
       delivery_outside: "200",
@@ -433,25 +433,43 @@ function seedIfNeeded(db: Database.Database) {
       [
         "announcement_text",
         "Complimentary kora muslin wrapping on orders over ৳ 8,000",
+        "Complimentary delivery on orders over ৳ 8,000 · Gift-ready packaging",
+      ],
+      [
+        "announcement_text",
         "Complimentary delivery on orders over ৳ 8,000 · Gift-ready studio packaging",
+        "Complimentary delivery on orders over ৳ 8,000 · Gift-ready packaging",
       ],
       ["tenet_3_title", "Wrapped to keep", "Packed to keep or gift"],
       ["tenet_3_title", "Wrapped to keep or gift", "Packed to keep or gift"],
       [
         "tenet_3_body",
         "Each piece leaves our Dhaka studio wrapped in unbleached kora muslin with dried marigold.",
-        "Every order leaves our Dhaka studio carefully packed and gift-ready — thoughtful from our hands to your home.",
+        "Every order is carefully packed and arrives gift-ready — thoughtful from our hands to your home.",
       ],
       [
         "tenet_3_body",
         "Every order leaves our Dhaka studio wrapped in unbleached kora muslin with dried marigold.",
-        "Every order leaves our Dhaka studio carefully packed and gift-ready — thoughtful from our hands to your home.",
+        "Every order is carefully packed and arrives gift-ready — thoughtful from our hands to your home.",
       ],
       [
         "tenet_3_body",
         "Every order leaves our Dhaka studio wrapped in unbleached kora muslin with dried marigold — thoughtful from our hands to your home.",
-        "Every order leaves our Dhaka studio carefully packed and gift-ready — thoughtful from our hands to your home.",
+        "Every order is carefully packed and arrives gift-ready — thoughtful from our hands to your home.",
       ],
+      [
+        "tenet_3_body",
+        "Every order leaves our Dhaka studio carefully packed and gift-ready — thoughtful from our hands to your home.",
+        "Every order is carefully packed and arrives gift-ready — thoughtful from our hands to your home.",
+      ],
+      ["footer_atelier_title", "Online Atelier", "Online Store"],
+      ["footer_atelier_title", "Noksha Studio", "Online Store"],
+      [
+        "footer_atelier_lines",
+        "Dhaka, Bangladesh\nDispatched nationwide\nSat – Thu, 11 AM – 7 PM",
+        "100% Online · Bangladesh\nNationwide home delivery\nOrder online anytime",
+      ],
+      ["support_email", "atelier@noksha.bd", "hello@itsnoksha.com"],
     ];
     const updateIfLegacy = db.prepare(
       "UPDATE site_content SET value = ?, updated_at = ? WHERE key = ? AND value = ?"

@@ -45,7 +45,7 @@ export function Manifesto() {
                   siteContent.manifesto_stat_1_label || "Living collections",
                 ],
                 [siteContent.manifesto_stat_2_num || "1 of 1", siteContent.manifesto_stat_2_label || "Collector drop editions"],
-                [siteContent.manifesto_stat_3_num || "Dhaka", siteContent.manifesto_stat_3_label || "Designed in Bangladesh"],
+                [siteContent.manifesto_stat_3_num || "100%", siteContent.manifesto_stat_3_label || "Crafted in Bangladesh"],
               ].map(([n, l]) => (
                 <div key={l}>
                   <p className="font-display text-3xl font-light tabular-nums sm:text-4xl">{n}</p>
@@ -104,7 +104,7 @@ export function Collections({ onExplore }: { onExplore?: (id: CategoryFilter) =>
           <Reveal className="py-20 text-center">
             <p className="eyebrow text-gold">Curating New Collections</p>
             <p className="font-display mt-4 text-3xl font-light text-ink sm:text-4xl">
-              Our home decor &amp; lifestyle categories are being prepared in the studio.
+              Our home decor &amp; lifestyle categories are arriving soon.
             </p>
           </Reveal>
         ) : (

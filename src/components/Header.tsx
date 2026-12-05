@@ -123,7 +123,7 @@ export default function Header({
               </Link>
             ))}
           </nav>
-          <p className="eyebrow mt-12 px-8 text-mute">Dhaka · Home Decor &amp; Lifestyle · Nationwide Delivery</p>
+          <p className="eyebrow mt-12 px-8 text-mute">Online Store · Home Decor &amp; Lifestyle · Nationwide Delivery</p>
         </div>
       )}
     </>

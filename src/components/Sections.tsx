@@ -19,7 +19,7 @@ const HOUSE_TENETS = [
   {
     no: "03",
     title: "Packed to keep or gift",
-    body: "Every order leaves our Dhaka studio carefully packed and gift-ready — thoughtful from our hands to your home.",
+    body: "Every order is carefully packed and arrives gift-ready — thoughtful from our hands to your home.",
   },
 ];
 
@@ -107,15 +107,15 @@ export function Footer() {
 
         <div className="mt-12 grid gap-12 border-t border-[var(--hairline-light)] py-12 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <p className="eyebrow !text-[0.6rem] text-gold-soft">{siteContent.footer_atelier_title || "Noksha Studio"}</p>
+            <p className="eyebrow !text-[0.6rem] text-gold-soft">{siteContent.footer_atelier_title || "Online Store"}</p>
             <p className="mt-5 text-sm leading-[1.9] text-paper/70 whitespace-pre-line">
-              {siteContent.footer_atelier_lines || "Dhaka, Bangladesh\nDispatched nationwide\nSat – Thu, 11 AM – 7 PM"}
+              {siteContent.footer_atelier_lines || "100% Online · Bangladesh\nNationwide home delivery\nOrder online anytime"}
             </p>
           </div>
           <div>
             <p className="eyebrow !text-[0.6rem] text-gold-soft">{siteContent.footer_care_title || "Client care"}</p>
             <p className="mt-5 text-sm leading-[1.9] text-paper/70">
-              {waDisplay} (WhatsApp)<br />{siteContent.support_email || "atelier@noksha.bd"}<br />{siteContent.footer_delivery_note || "Nationwide delivery"}
+              {waDisplay} (WhatsApp)<br />{siteContent.support_email || "hello@itsnoksha.com"}<br />{siteContent.footer_delivery_note || "Nationwide delivery"}
             </p>
           </div>
           <div>

@@ -210,7 +210,7 @@ export default function CollectionDetailView({
           {collectionProducts.length === 0 ? (
             <div className="py-16 text-center">
               <p className="font-display text-3xl font-light text-ink-soft">
-                The 1-of-1 pieces for {liveCollection.title} are being cataloged in our atelier.
+                The 1-of-1 pieces for {liveCollection.title} are arriving soon.
               </p>
               <Link href="/#shop" className="press btn-solid mt-8">
                 Explore All Store Pieces

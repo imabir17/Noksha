@@ -161,7 +161,7 @@ export default function Shop({ category, onCategory, onQuickAdd }: ShopProps) {
             <p className="font-display mt-4 text-3xl font-light text-ink sm:text-4xl">
               {storeProducts.length === 0
                 ? "Our new home decor and everyday lifestyle pieces are arriving soon."
-                : "Pieces for this category are currently being prepared in our studio."}
+                : "New pieces for this category are arriving soon."}
             </p>
             {category !== "all" && storeProducts.length > 0 && (
               <button

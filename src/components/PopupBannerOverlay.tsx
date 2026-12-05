@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Lock, MessageCircle, X } from "lucide-react";
+import { MessageCircle, X } from "lucide-react";
 import {
   BannerAspectRatio,
   BannerMaxWidth,
@@ -219,7 +219,7 @@ export function BannerSurface({
                   : "border-gold/40 bg-cream text-ink"
               }`}
             >
-              Thank you — we will notify you as soon as we open.
+              Thank you — we will notify you as soon as we launch.
             </p>
           ) : (
             <form onSubmit={submitEmail} className="flex flex-col sm:flex-row gap-3">
@@ -285,21 +285,10 @@ export function BannerSurface({
               }`}
             >
               <MessageCircle className="w-3.5 h-3.5" />
-              <span>WhatsApp Atelier</span>
+              <span>Message on WhatsApp</span>
             </a>
           )}
         </div>
-      )}
-
-      {isLockout && (
-        <p
-          className={`mt-10 inline-flex items-center gap-1.5 eyebrow !text-[0.58rem] ${
-            isDark || banner.layout === "image_overlay" ? "text-paper/45" : "text-ink-soft/65"
-          }`}
-        >
-          <Lock className="w-3 h-3" />
-          <span>Private Studio Preview · Noksha Dhaka</span>
-        </p>
       )}
     </div>
   );

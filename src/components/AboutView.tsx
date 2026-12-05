@@ -112,7 +112,7 @@ export default function AboutView() {
               </p>
               <p>
                 {siteContent.about_why_p3 ||
-                  "From sculptural lighting and storied textiles to solid hardwood keepsakes and everyday home accents, every Noksha piece is designed in Dhaka to elevate your everyday lifestyle."}
+                  "From sculptural lighting and storied textiles to solid hardwood keepsakes and everyday home accents, every Noksha piece is curated in Bangladesh and delivered directly to your home."}
               </p>
             </div>
           </Reveal>
@@ -122,7 +122,7 @@ export default function AboutView() {
               <div className="kantha-rule mb-8" />
               <div className="grid grid-cols-3">
                 {[
-                  [siteContent.about_stat_1_num || "Dhaka", siteContent.about_stat_1_label || "Design & lifestyle house"],
+                  [siteContent.about_stat_1_num || "Online", siteContent.about_stat_1_label || "Nationwide home delivery"],
                   [siteContent.about_stat_2_num || "100%", siteContent.about_stat_2_label || "Rooted in Bangladeshi heritage"],
                   [siteContent.about_stat_3_num || "1 of 1", siteContent.about_stat_3_label || "Collector drop editions"],
                 ].map(([n, l]) => (
