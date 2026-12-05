@@ -227,28 +227,13 @@ export async function POST(req: NextRequest) {
     if (action === "reserve_waitlist") {
       db.prepare(
         `INSERT INTO leads (type, name, phone, email, product_id, product_name, courtesy_code, status, notes, created_at)
-         VALUES ('waitlist', ?, ?, ?, ?, ?, '', 'new', 'Batch #02 reservation from product page', ?)`
+         VALUES ('waitlist', ?, ?, ?, ?, ?, '', 'new', 'Piece waitlist reservation from product page', ?)`
       ).run(
         String(body.name || ""),
         String(body.phone || ""),
         String(body.email || ""),
         String(body.productId || ""),
         String(body.productName || ""),
-        now
-      );
-      await syncDbToSupabase();
-      return NextResponse.json({ ok: true });
-    }
-
-    if (action === "join_circle") {
-      db.prepare(
-        `INSERT INTO leads (type, name, phone, email, product_id, product_name, courtesy_code, status, notes, created_at)
-         VALUES ('founding_circle', ?, ?, ?, '', ?, 'SHUVO10', 'new', 'Joined Founding Circle', ?)`
-      ).run(
-        String(body.name || ""),
-        String(body.phone || ""),
-        String(body.email || ""),
-        `Founding Circle No. ${body.memberNo || "100"}`,
         now
       );
       await syncDbToSupabase();

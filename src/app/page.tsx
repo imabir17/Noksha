@@ -4,12 +4,12 @@ import React, { useState } from "react";
 import Hero from "@/components/Hero";
 import { Collections, Manifesto } from "@/components/Story";
 import Shop, { CategoryFilter } from "@/components/Shop";
-import { Atelier, FoundingCircle, Footer } from "@/components/Sections";
+import { Atelier, Footer } from "@/components/Sections";
 import { useStore } from "@/context/StoreContext";
 
 export default function HomePage() {
   const [category, setCategory] = useState<CategoryFilter>("all");
-  const { addToBag, setPromo } = useStore();
+  const { addToBag } = useStore();
 
   const explore = (id: CategoryFilter) => {
     setCategory(id);
@@ -28,7 +28,6 @@ export default function HomePage() {
           onQuickAdd={(p) => addToBag(p)}
         />
         <Atelier />
-        <FoundingCircle onJoined={() => setPromo("SHUVO10")} />
       </main>
       <Footer />
     </>

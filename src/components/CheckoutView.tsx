@@ -521,7 +521,7 @@ export default function CheckoutView() {
 
                 <div className="space-y-2.5 border-t border-ink/15 pt-6 text-[0.92rem] font-medium text-ink">
                   <Row label="Subtotal" value={formatBDT(price.subtotal)} />
-                  {price.discount > 0 && <Row label="Founding courtesy" value={`− ${formatBDT(price.discount)}`} />}
+                  {price.discount > 0 && <Row label="Promo discount" value={`− ${formatBDT(price.discount)}`} />}
                   <Row label="Delivery" value={price.delivery === 0 ? "Complimentary" : formatBDT(price.delivery)} />
                 </div>
                 {toFree > 0 && (
@@ -668,7 +668,7 @@ function Confirmation({ order }: { order: PlacedOrder }) {
 
             <div className="space-y-2 border-t border-[var(--hairline)] pt-6 text-sm text-ink-soft">
               <Row label="Subtotal" value={formatBDT(order.price.subtotal)} />
-              {order.price.discount > 0 && <Row label="Founding courtesy" value={`− ${formatBDT(order.price.discount)}`} />}
+              {order.price.discount > 0 && <Row label="Promo discount" value={`− ${formatBDT(order.price.discount)}`} />}
               <Row label="Delivery" value={order.price.delivery === 0 ? "Complimentary" : formatBDT(order.price.delivery)} />
             </div>
             <div className="mt-5 flex items-baseline justify-between border-t border-[var(--hairline)] pt-5">

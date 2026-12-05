@@ -48,24 +48,6 @@ export default function CustomersTab() {
   const [vipDraft, setVipDraft] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const foundingPhones = useMemo(() => {
-    const set = new Set<string>();
-    for (const l of data.leads) {
-      if (l.type === "founding_circle" && l.phone) {
-        set.add(l.phone.replace(/\D/g, "").slice(-10));
-      }
-    }
-    return set;
-  }, [data.leads]);
-
-  const isFoundingMember = (c: AdminCustomer) => {
-    const norm = c.phone.replace(/\D/g, "").slice(-10);
-    return (
-      (norm && foundingPhones.has(norm)) ||
-      (c.tags && c.tags.toLowerCase().includes("founding"))
-    );
-  };
-
   const activeCustomer = useMemo(
     () => (selectedPhone ? data.customers.find((c) => c.phone === selectedPhone) || null : null),
     [data.customers, selectedPhone]
@@ -91,7 +73,7 @@ export default function CustomersTab() {
     return data.customers.filter((c) => {
       if (segment === "repeat" && c.ordersCount <= 1) return false;
       if (segment === "high_value" && c.totalSpentBDT < HIGH_VALUE_THRESHOLD) return false;
-      if (segment === "founding" && !c.vip && !isFoundingMember(c)) return false;
+      if (segment === "vip" && !c.vip) return false;
 
       if (search.trim()) {
         const q = search.trim().toLowerCase();
@@ -104,7 +86,7 @@ export default function CustomersTab() {
       }
       return true;
     });
-  }, [data.customers, segment, search, foundingPhones]);
+  }, [data.customers, segment, search]);
 
   const customerOrders = useMemo(() => {
     if (!activeCustomer) return [];
@@ -135,7 +117,6 @@ export default function CustomersTab() {
             {c.vip && <Badge tone="accent">VIP</Badge>}
             {c.ordersCount > 1 && <Badge tone="success">Repeat</Badge>}
             {c.totalSpentBDT >= HIGH_VALUE_THRESHOLD && <Badge tone="info">High value</Badge>}
-            {isFoundingMember(c) && <Badge tone="neutral">Founding Circle</Badge>}
           </div>
           {c.email && <p className="text-[12px] text-a-text-3">{c.email}</p>}
         </div>
@@ -262,9 +243,9 @@ export default function CustomersTab() {
                     .length,
                 },
                 {
-                  id: "founding",
-                  label: "VIP & Founding Circle",
-                  count: data.customers.filter((c) => c.vip || isFoundingMember(c)).length,
+                  id: "vip",
+                  label: "VIP",
+                  count: data.customers.filter((c) => c.vip).length,
                 },
               ]}
             />
@@ -394,7 +375,7 @@ export default function CustomersTab() {
                 <Input
                   value={tagsDraft}
                   onChange={(e) => setTagsDraft(e.target.value)}
-                  placeholder="e.g. VIP, Kantha Collector, Founding Circle"
+                  placeholder="e.g. VIP, Kantha Collector, Repeat"
                 />
               </Field>
 
@@ -446,7 +427,7 @@ export default function CustomersTab() {
             {customerLeads.length > 0 && (
               <div className="space-y-2 pt-2 border-t border-a-border">
                 <p className="text-[12px] uppercase tracking-[0.04em] text-a-text-3 font-medium">
-                  Waitlist &amp; circle entries
+                  Waitlist &amp; newsletter entries
                 </p>
                 <div className="space-y-1.5">
                   {customerLeads.map((l) => (

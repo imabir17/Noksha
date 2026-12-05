@@ -133,7 +133,7 @@ export default function PromosTab() {
     <div className="space-y-6">
       <PageHeader
         title="Promo Codes"
-        description="Manage collector courtesy codes, Founding Circle privileges, and seasonal offers."
+        description="Manage collector courtesy codes, seasonal offers, and checkout discounts."
         actions={
           <Button
             variant="primary"
@@ -390,7 +390,7 @@ export default function PromosTab() {
               <Input
                 value={draft.label}
                 onChange={(e) => setDraft({ ...draft, label: e.target.value })}
-                placeholder="e.g. Founding Collector Courtesy"
+                placeholder="e.g. Seasonal Collector Courtesy"
               />
             </Field>
 

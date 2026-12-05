@@ -151,7 +151,7 @@ export default function BagDrawer({
               </div>
               {discount > 0 && (
                 <div className="flex justify-between">
-                  <span>Founding courtesy</span>
+                  <span>Promo discount</span>
                   <span className="tabular-nums">− {formatBDT(discount)}</span>
                 </div>
               )}

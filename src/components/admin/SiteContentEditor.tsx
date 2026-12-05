@@ -32,7 +32,7 @@ interface SiteContentEditorProps {
 const SECTION_TABS: { id: ContentSection; label: string }[] = [
   { id: "hero", label: "Hero & Banner" },
   { id: "manifesto", label: "Manifesto & Store" },
-  { id: "atelier", label: "Atelier & Circle" },
+  { id: "atelier", label: "Design & Craft" },
   { id: "about", label: "About Page" },
   { id: "drops_shop", label: "Drops & Shop" },
   { id: "brand_footer", label: "Brand & Delivery" },
@@ -246,7 +246,7 @@ export default function SiteContentEditor({
                 {renderText(
                   "announcement_text",
                   "Top announcement text",
-                  "Founding Batch No. 01 · Complimentary delivery over ৳ 8,000",
+                  "Complimentary delivery on orders over ৳ 8,000 · Gift-ready studio packaging",
                   { colSpan2: true, mono: true }
                 )}
                 {renderImage("hero_image", "Homepage Hero Image", "/images/hero-courtyard.png")}
@@ -332,15 +332,6 @@ export default function SiteContentEditor({
                   "Tenet 03 Body",
                   "Every order leaves our Dhaka studio carefully packed and gift-ready — thoughtful from our hands to your home.",
                   { rows: 2 }
-                )}
-                {renderText("circle_eyebrow", "Founding Circle Eyebrow", "The Founding Circle")}
-                {renderText("circle_title_line1", "Circle Headline 1", "An invitation to")}
-                {renderText("circle_title_line2", "Circle Headline 2", "our first collectors.")}
-                {renderText(
-                  "circle_body",
-                  "Founding Circle Body",
-                  "Private previews of each batch before release, early access to one-of-one Drops, and a founding courtesy.",
-                  { rows: 2, colSpan2: true }
                 )}
               </div>
             )}
@@ -428,7 +419,7 @@ export default function SiteContentEditor({
               <div className="space-y-3">
                 {contentDraft.announcement_enabled === "true" && (
                   <div className="py-1.5 px-3 rounded-[6px] bg-a-ink-btn text-a-on-ink text-[12px] text-center font-num">
-                    {val("announcement_text", "Founding Batch No. 01 · Complimentary delivery over ৳ 8,000")}
+                    {val("announcement_text", "Complimentary delivery on orders over ৳ 8,000 · Gift-ready studio packaging")}
                   </div>
                 )}
                 <div className="relative rounded-[10px] overflow-hidden aspect-[16/10] bg-a-ink-btn">

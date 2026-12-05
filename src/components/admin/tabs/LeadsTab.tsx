@@ -131,7 +131,7 @@ export default function LeadsTab() {
     },
     {
       key: "interest",
-      header: "Piece / Circle Interest",
+      header: "Piece / Source",
       render: (l) => <span className="text-[13px] text-a-text-1">{l.product_name || "—"}</span>,
     },
     {
@@ -191,7 +191,7 @@ export default function LeadsTab() {
             <a
               href={toBdWhatsApp(
                 l.phone,
-                `আসসালামু আলাইকুম ${l.name || ""}, regarding "${l.product_name || "Noksha Founding Circle"}" at Noksha (নকশা)!`
+                `আসসালামু আলাইকুম ${l.name || ""}, regarding "${l.product_name || "your inquiry"}" at Noksha (নকশা)!`
               )}
               target="_blank"
               rel="noopener noreferrer"
@@ -210,7 +210,7 @@ export default function LeadsTab() {
     <div className="space-y-6">
       <PageHeader
         title="Waitlist & Leads"
-        description="Manage Drop piece reservations, Founding Circle invitations, and newsletter subscribers."
+        description="Manage Drop piece reservations and newsletter subscribers."
         actions={
           <>
             <Button
@@ -242,11 +242,6 @@ export default function LeadsTab() {
                   count: data.leads.filter((l) => l.type === "waitlist").length,
                 },
                 {
-                  id: "founding_circle",
-                  label: "Founding Circle",
-                  count: data.leads.filter((l) => l.type === "founding_circle").length,
-                },
-                {
                   id: "newsletter",
                   label: "Newsletter",
                   count: data.leads.filter((l) => l.type === "newsletter").length,
@@ -275,7 +270,7 @@ export default function LeadsTab() {
           <EmptyState
             icon={<Sparkles className="w-5 h-5" />}
             title="No leads in this segment yet"
-            description="Waitlist reservations and Founding Circle sign-ups appear here automatically."
+            description="Waitlist piece reservations and newsletter sign-ups appear here automatically."
           />
         }
       />
